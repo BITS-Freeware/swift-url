@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** path-dot segment checks now use percent-decoded segment; 606/915; pushed 6c6d7ca (CI green).
-- **Next step:** #59/#60 (non-special opaque slash run), #44 (empty host/path), #113 (ssh missing host), #40 (pathname mismatch). Prune expected-failures.txt each step.
+- **Last done:** relative file-scheme resolution now starts a fresh `.file` URL (no base path/host inheritance); urltestdata 610/915, 4 expected-failures pruned (#563/#569/#570/#603); pushed fed36db.
 - **Blocked on:** nothing.
+- **Next step:** file:// explicit-branch rewrite (#118-137) + non-special path (#44/#59/#60/#61).
 
 - 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
 - 2026-12-05: relative-slash special-branch fix; 543/915 passing; pushed c686889 (CI 47551373091 green).
