@@ -171,14 +171,11 @@ urltestdata.json#557: expected failure but parsed: file:////%43%7C/
 urltestdata.json#560: expected parse, got failure (error: invalid-host)
 urltestdata.json#561: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#562: expected parse, got failure (error: invalid-host)
-urltestdata.json#563: expected parse, got failure (error: invalid-host)
 urltestdata.json#564: expected parse, got failure (error: empty-host)
 urltestdata.json#565: expected parse, got failure (error: empty-host)
 urltestdata.json#566: expected parse, got failure (error: empty-host)
 urltestdata.json#567: expected parse, got failure (error: invalid-host)
 urltestdata.json#568: href: got "file://d///C:/a/b//..", want "file:///d:/"; host: got "d", want ""; hostname: got "d", want ""; pathname: got "///C:/a/b//..", want "/d:/"
-urltestdata.json#569: expected parse, got failure (error: invalid-host)
-urltestdata.json#570: expected parse, got failure (error: invalid-host)
 urltestdata.json#571: href: got "file://///test?test", want "file:///test?test"; pathname: got "///test", want "/test"
 urltestdata.json#572: href: got "file://///test/?test", want "file:///test?test"; pathname: got "///test/", want "/test"
 urltestdata.json#573: href: got "file://///test?x", want "file:///test?x"; pathname: got "///test", want "/test"
@@ -211,7 +208,6 @@ urltestdata.json#599: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#600: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#601: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#602: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#603: href: got "file://c///c:/baz/qux//foo/bar", want "file:///c:/foo/bar"; host: got "c", want ""; hostname: got "c", want ""; pathname: got "///c:/baz/qux//foo/bar", want "/c:/foo/bar"
 urltestdata.json#604: expected parse, got failure (error: invalid-host)
 urltestdata.json#606: href: got "file://c//host/path//foo/bar", want "file://host/c:/foo/bar"; host: got "c", want "host"; hostname: got "c", want "host"; pathname: got "//host/path//foo/bar", want "/c:/foo/bar"
 urltestdata.json#607: href: got "abc:/y/z/C://..", want "abc://x/y/z/"; pathname: got "/y/z/C://..", want "/y/z/"

@@ -238,7 +238,12 @@ enum Parser {
                     state = .fragment
                     advance()
                 } else if let b = baseParsed, b.scheme == "file" {
-                    // base's scheme is "file": go to file state, re-read c.
+                    // Base is a file URL: paths/hosts are NOT inherited for
+                    // the file scheme — start a fresh file URL, re-read c.
+                    url = ParsedURL()
+                    url.scheme = "file"
+                    url.isSpecial = true
+                    url.isFile = true
                     state = .file
                     // decrease pointer by 1 (re-read c): do not advance.
                 } else {
