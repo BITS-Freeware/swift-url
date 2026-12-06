@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** file: scheme routed into `.file` state; non-solidus/query/fragment c in `.file` re-reads via `.path`. 604/915 urltestdata, 0 unexpected-fail; pushed bf70bb2.
+- **Last done:** path-dot segment checks now use percent-decoded segment; 606/915; pushed 6c6d7ca (CI green).
 - **Next step:** #59/#60 (non-special opaque slash run), #44 (empty host/path), #113 (ssh missing host), #40 (pathname mismatch). Prune expected-failures.txt each step.
 - **Blocked on:** nothing.
 
