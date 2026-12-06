@@ -144,16 +144,19 @@ enum Parser {
             // For non-special URLs (opaque paths), the buffer is copied verbatim —
             // opaque paths are not percent-encoded per the URL Standard. For special
             // URLs, encode with the path percent-encode set.
-            let seg = url.isSpecial ? PercentEncode.encode(buffer, using: .path) : buffer
+            // Percent-decode before checking "."/".." (the standard compares
+            // decoded segments; "%2e" is a "." segment).
+            let raw = buffer
+            let decoded = PercentEncode.decode(raw)
             buffer = ""
-            if seg == "." { return }
-            if seg == ".." {
-                // Pop the last segment (the parent); the ".." itself is discarded.
+            if decoded == "." { return }
+            if decoded == ".." {
                 if !url.path.isEmpty && url.path.last != "" {
                     url.path.removeLast()
                 }
                 return
             }
+            let seg = url.isSpecial ? PercentEncode.encode(raw, using: .path) : raw
             url.path.append(seg)
         }
 
