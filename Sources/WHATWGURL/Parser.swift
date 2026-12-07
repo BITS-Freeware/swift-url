@@ -514,11 +514,13 @@ enum Parser {
                     continue
                 }
                 if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
-                    if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
+                    if !buffer.isEmpty {
+                        if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
+                            buffer = ""
+                        }
+                        url.host = .domain(buffer)
                         buffer = ""
                     }
-                    url.host = .domain(buffer)
-                    buffer = ""
                     if ch == "?" {
                         url.query = ""
                         state = .query
@@ -535,10 +537,12 @@ enum Parser {
                     advance()
                 } else {
                     // EOF.
-                    if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
-                        buffer = ""
+                    if !buffer.isEmpty {
+                        if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
+                            buffer = ""
+                        }
+                        url.host = .domain(buffer)
                     }
-                    url.host = .domain(buffer)
                     buffer = ""
                     break parseLoop
                 }
