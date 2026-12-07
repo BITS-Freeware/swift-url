@@ -549,15 +549,28 @@ enum Parser {
 
             case .fileSlash:
                 if let ch, ch == "/" || ch == "\\" {
-                    state = .path
-                    url.path.append("")
+                    state = .fileHost
                     advance()
                 } else if ch == nil {
-                    // EOF: set path to [""], done.
+                    if baseParsed != nil, baseParsed!.isFile {
+                        url.host = baseParsed!.host
+                    }
                     url.path.append("")
                     break parseLoop
                 } else {
-                    // Otherwise: set state to path state, re-read current input.
+                    if let b = baseParsed, b.isFile {
+                        url.host = b.host
+                        // if remaining doesn't start with Windows drive and base path[0] is a Windows drive letter, append it
+                        let remaining = String(chars[pointer...])
+                        let remainingDrive = remaining.count >= 2
+                            && (remaining.first!.isASCIILetter) && remaining[remaining.index(after: remaining.startIndex)] == ":"
+                        let baseFirstDrive = b.path.first.map {
+                            $0.count >= 2 && $0.first!.isASCIILetter && $0[$0.index(after: $0.startIndex)] == ":"
+                        } ?? false
+                        if !remainingDrive && baseFirstDrive {
+                            url.path.append(b.path[0])
+                        }
+                    }
                     state = .path
                 }
 
