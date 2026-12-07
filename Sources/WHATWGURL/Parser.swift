@@ -530,43 +530,38 @@ enum Parser {
                 }
 
             case .file:
-                if let ch, ch != "/" && ch != "\\" && ch != "?" && ch != "#" {
-                    // Per spec: not /, \, ?, # → path state, re-read c (no advance).
-                    state = .path
-                    continue
-                }
-                if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
-                    if !buffer.isEmpty {
-                        if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
-                            buffer = ""
-                        }
-                        url.host = .domain(buffer)
-                        buffer = ""
-                    }
+                if let ch, ch == "/" || ch == "\\" {
+                    state = .fileSlash
+                    advance()
+                } else if let b = baseParsed, b.isFile {
+                    url.host = b.host
+                    url.path = b.path
+                    url.query = b.query
                     if ch == "?" {
                         url.query = ""
                         state = .query
+                        advance()
                     } else if ch == "#" {
                         url.fragment = ""
                         state = .fragment
+                        advance()
+                    } else if let ch {
+                        url.query = nil
+                        let remaining = String(chars[pointer...])
+                        if !startsWithWindowsDriveLetter(remaining) {
+                            url.shortenPath()
+                        } else {
+                            url.path = []
+                        }
+                        state = .path
+                        if pointer > 0 { pointer -= 1 }
                     } else {
                         state = .path
-                        url.path.append("")
+                        break parseLoop
                     }
-                    advance()
-                } else if let ch {
-                    buffer.append(ch)
-                    advance()
                 } else {
-                    // EOF.
-                    if !buffer.isEmpty {
-                        if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
-                            buffer = ""
-                        }
-                        url.host = .domain(buffer)
-                    }
-                    buffer = ""
-                    break parseLoop
+                    state = .path
+                    if pointer > 0 { pointer -= 1 }
                 }
 
             case .fileSlash:
@@ -574,68 +569,56 @@ enum Parser {
                     state = .fileHost
                     advance()
                 } else if ch == nil {
-                    if baseParsed != nil, baseParsed!.isFile {
-                        url.host = baseParsed!.host
+                    if let b = baseParsed, b.isFile {
+                        url.host = b.host
                     }
                     url.path.append("")
                     break parseLoop
                 } else {
                     if let b = baseParsed, b.isFile {
                         url.host = b.host
-                        // if remaining doesn't start with Windows drive and base path[0] is a Windows drive letter, append it
                         let remaining = String(chars[pointer...])
-                        let remainingDrive = remaining.count >= 2
-                            && (remaining.first!.isASCIILetter) && remaining[remaining.index(after: remaining.startIndex)] == ":"
-                        let baseFirstDrive = b.path.first.map {
-                            $0.count >= 2 && $0.first!.isASCIILetter && $0[$0.index(after: $0.startIndex)] == ":"
-                        } ?? false
-                        if !remainingDrive && baseFirstDrive {
-                            url.path.append(b.path[0])
+                        if !startsWithWindowsDriveLetter(remaining), let first = b.path.first, first.count >= 2,
+                           first.first!.isASCIILetter, first[first.index(after: first.startIndex)] == ":" {
+                            url.path.append(first)
                         }
                     }
                     state = .path
+                    if pointer > 0 { pointer -= 1 }
                 }
 
             case .fileHost:
+                if ch == nil {
+                    if !buffer.isEmpty {
+                        if let err = parseHost(buffer, into: &url) {
+                            return (nil, err)
+                        }
+                        buffer = ""
+                    }
+                    break parseLoop
+                }
                 if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     if !buffer.isEmpty {
-                        if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
-                            buffer = ""
+                        if let err = parseHost(buffer, into: &url) {
+                            return (nil, err)
                         }
-                        url.host = .domain(buffer)
                         buffer = ""
                     }
                     state = .path
-                    url.path.append("")
-                    if ch == "?" {
-                        url.query = ""
-                        state = .query
-                    } else if ch == "#" {
-                        url.fragment = ""
-                        state = .fragment
+                    if pointer > 0 { pointer -= 1 }
+                } else if let ch, ch == ":" {
+                    if !buffer.isEmpty {
+                        if let err = parseHost(buffer, into: &url) {
+                            return (nil, err)
+                        }
+                        buffer = ""
                     }
-                    advance()
-                } else if let ch, ch == "|", buffer.count == 1, buffer.first!.isASCIILetter {
-                    buffer.append(":")
-                    url.path.append(buffer)
-                    buffer = ""
                     state = .path
                     advance()
                 } else if let ch {
-                    if isForbiddenHostCodePoint(ch) {
-                        bufferHasForbiddenHost = true
-                    }
+                    if isForbiddenHostCodePoint(ch) { bufferHasForbiddenHost = true }
                     buffer.append(ch)
                     advance()
-                } else {
-                    if !buffer.isEmpty {
-                        if url.isSpecial && (buffer == "localhost" || buffer == "LOCALHOST") {
-                            buffer = ""
-                        }
-                        url.host = .domain(buffer)
-                    }
-                    buffer = ""
-                    break parseLoop
                 }
 
             case .relativeSlash:

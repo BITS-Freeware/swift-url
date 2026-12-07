@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** fileSlash state now re-enters as `.fileHost` per spec; baseline 610/305 (0 unexpected); pushed 9bd35fb.
+- **Last done:** file:// states rewritten per spec (.file/.fileSlash/.fileHost + drive-letter); baseline 640/275 (0 unexpected), expected-failures pruned (30 removed).
 - **Blocked on:** nothing.
-- **Next step:** file:// explicit-branch rewrite (#118-137) + non-special path (#44/#59/#60/#61).
+- **Next step:** non-special path handling (#44/#59/#60/#61); then re-probe file:// cluster (#119/#120/#121/#124/#127/#553-557/#566/#581/#590-593/#601/#602/#606/#609/#610/#613/#615/#640/#644/#747/#748/#86/#87/#895).
 
 - 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
 - 2026-12-05: relative-slash special-branch fix; 543/915 passing; pushed c686889 (CI 47551373091 green).
@@ -27,6 +27,8 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 ## Needs the Maintainer
 
 - Nothing yet.
+
+- 2026-12-07: file:// states rewritten per spec (File/File slash/File host); 640/275, 0 unexpected; expected-failures pruned by 30; check.sh green; pushed next.
 
 ## Log
 
