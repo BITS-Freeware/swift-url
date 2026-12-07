@@ -552,16 +552,13 @@ enum Parser {
                     state = .path
                     url.path.append("")
                     advance()
+                } else if ch == nil {
+                    // EOF: set path to [""], done.
+                    url.path.append("")
+                    break parseLoop
                 } else {
+                    // Otherwise: set state to path state, re-read current input.
                     state = .path
-                    if ch == nil {
-                        url.path.append("")
-                        break parseLoop
-                    }
-                    if let c = ch, c != "?" && c != "#" {
-                        buffer = String(c)
-                    }
-                    advance()
                 }
 
             case .fileHost:
