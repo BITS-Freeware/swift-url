@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** relative file-scheme resolution now starts a fresh `.file` URL (no base path/host inheritance); urltestdata 610/915, 4 expected-failures pruned (#563/#569/#570/#603); pushed fed36db.
+- **Last done:** fileSlash state now re-enters as `.fileHost` per spec; baseline 610/305 (0 unexpected); pushed 9bd35fb.
 - **Blocked on:** nothing.
 - **Next step:** file:// explicit-branch rewrite (#118-137) + non-special path (#44/#59/#60/#61).
 
@@ -79,6 +79,7 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 - 2026-12-06 (cont.): one more file forwarding attempt — route absolute file: through .specialRelativeOrAuthority (matches special-scheme flow). Result: 638/277 but 39 unexpected-pass / 5 unexpected-fail, all unlisted — reverted cleanly; baseline 604/311 (0 unexpected) restored. Sixth revert this session. The file:// cluster needs per-failure fixture probes, not state-flow tweaks; next session should probe fixtures #113/#551/#568/#581 directly.
 - 2026-12-06 (cont.): baseline re-verified 604/311 at HEAD; reverted the `state = .file` explicit-scheme tweak this session (broke http-relative cases 267/269/270; net negative). file:// cluster remains the target but needs a spec-grounded rewrite; next isolated step is a per-fixture probe before any state-flow edit.
 - 2026-12-06 (cont.): restructured `.fileHost` drive-letter branch (commit c27b6b2). Baseline unchanged at 604/311 — file:// cluster still needs a per-fixture spec rewrite, not one-turn tweaks.
+- 2026-12-06 (cont.): .file/.fileSlash re-read in path state instead of seeding buffer string; baseline still 610/305; pushed 9bd35fb.
 - 2026-12-06 (cont.): final probe of `.file`/`.path`/explicit-scheme file flow — confirmed `.fileSlash`/`.fileHost` states are dead code (zero state transitions anywhere); explicit `file:` routes directly to `.path` skipping drive-letter handling entirely. Root cause is the missing explicit-file handler, not the dead helpers. Landing any fix needs a spec rewrite of the `.file` state + explicit-file branch (multi-state, ~100 lines); two more one-turn tweaks regressed this session. Stopping at baseline 604/311; next session should do the spec-grounded .file rewrite with per-fixture probes (#114/#118/#119/#125/#126).
 - 2026-12-06 (cont.): baseline re-verified 604/311 at HEAD 6f62d8e. The explicit
   `file:` -> `.file` state change regressed http-relative cases #267/#269/#270
