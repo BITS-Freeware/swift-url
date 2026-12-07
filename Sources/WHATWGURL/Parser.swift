@@ -57,6 +57,28 @@ enum HostValue: Sendable, Hashable {
     case domain(String)
 }
 
+
+    /// True when `s` is a Windows drive letter: ASCII alpha + ":"/"|".
+private func isWindowsDriveLetter(_ s: String) -> Bool {
+    guard s.count >= 2 else { return false }
+    let chars = Array(s)
+    return chars[0].isASCIILetter && (chars[1] == ":" || chars[1] == "|")
+}
+
+private func isNormalizedWindowsDriveLetter(_ s: String) -> Bool {
+    guard s.count >= 2 else { return false }
+    let chars = Array(s)
+    return chars[0].isASCIILetter && chars[1] == ":"
+}
+
+private func startsWithWindowsDriveLetter(_ s: String) -> Bool {
+    guard s.count >= 2 else { return false }
+    let chars = Array(s)
+    if !(chars[0].isASCIILetter && (chars[1] == ":" || chars[1] == "|")) { return false }
+    if s.count == 2 { return true }
+    return chars[2] == "/" || chars[2] == "\\" || chars[2] == "?" || chars[2] == "#"
+}
+
 // MARK: - Parser states
 
 enum ParserState: Sendable {
