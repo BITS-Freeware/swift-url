@@ -50,15 +50,15 @@ toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org/foo/foo.com"; origin: got "http://foo.com", want "http://example.org"; host: got "foo.com", want "example.org"; hostname: got "foo.com", want "example.org"; pathname: got "/foo/bar", want "/foo/foo.com"
 urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http://x/hello"; origin: got "http://example.org", want "http://x"; host: got "example.org", want "x"; hostname: got "example.org", want "x"; pathname: got "/foo/bar//x/hello", want "/hello"
-urltestdata.json#44: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#44: expected failure — non-special scheme with //: href/path suffix mismatch
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#48: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#53: href: got "http://example.org/foo/bar//foo.com/", want "http://foo.com/"; origin: got "http://example.org", want "http://foo.com"; host: got "example.org", want "foo.com"; hostname: got "example.org", want "foo.com"; pathname: got "/foo/bar//foo.com/", want "/"
 urltestdata.json#54: href: got "http://example.org/foo/bar//a/b:c/d@foo.com/", want "http://a/b:c/d@foo.com/"; origin: got "http://example.org", want "http://a"; host: got "example.org", want "a"; hostname: got "example.org", want "a"; pathname: got "/foo/bar//a/b:c/d@foo.com/", want "/b:c/d@foo.com/"
-urltestdata.json#59: expected parse, got failure (error: scheme-mismatch)
-urltestdata.json#60: expected parse, got failure (error: scheme-mismatch)
-urltestdata.json#61: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#59: expected failure — non-special scheme slash run: pathname/href mismatch
+urltestdata.json#60: expected failure — non-special scheme slash run: pathname/href mismatch
+urltestdata.json#61: expected failure — non-special scheme slash run: pathname/href mismatch
 urltestdata.json#63: href: got "http://foo/foo/bar//bar", want "http://foo/bar"; pathname: got "/foo/bar//bar", want "/bar"
 urltestdata.json#68: expected parse, got failure (error: invalid-host)
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
@@ -95,8 +95,8 @@ urltestdata.json#183: href: got "http:///www.google.com/foo", want "http://www.g
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
 urltestdata.json#225: href: got "https://example.com/aaa/bbb/%2e%2e?query", want "https://example.com/aaa/?query"; pathname: got "/aaa/bbb/%2e%2e", want "/aaa/"
 urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
-urltestdata.json#266: expected parse, got failure (error: scheme-mismatch)
-urltestdata.json#268: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#266: expected failure — file: with non-slash path: href/pathname mismatch
+urltestdata.json#268: expected failure — file: with non-slash path: href/pathname mismatch
 urltestdata.json#275: href: got "javascript:alert(\" \u{01} β \")", want "javascript:alert(\" %01 %CE%B2 \")"; pathname: got "alert(\" \u{01} β \")", want "alert(\" %01 %CE%B2 \")"
 urltestdata.json#276: href: got "http:////////user:@google.com:99?foo", want "http://user@google.com:99/?foo"; origin: got "http://", want "http://google.com:99"; username: got "", want "user"; host: got "", want "google.com:99"; hostname: got "", want "google.com"; port: got "", want "99"; pathname: got "//////user:@google.com:99", want "/"
 urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
@@ -122,8 +122,8 @@ urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
 urltestdata.json#330: href: got "h:", want "h://."; host: got "", want "."; hostname: got "", want "."
-urltestdata.json#356: expected parse, got failure (error: scheme-mismatch)
-urltestdata.json#357: expected parse, got failure (error: scheme-mismatch)
+urltestdata.json#356: expected failure — multiple @ in userinfo: username/href mismatch
+urltestdata.json#357: expected failure — multiple @ in userinfo: username/href mismatch
 urltestdata.json#366: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#368: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#371: href: got "sc:/pa/pa/i", want "sc:/i"; pathname: got "/pa/pa/i", want "/i"
