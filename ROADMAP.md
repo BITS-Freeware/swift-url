@@ -22,6 +22,32 @@ Done when: `percent-encoding.json` passes, and unit tests cover every IPv4 and I
 The basic URL parser state machine (schemes, special schemes and default ports, credentials, paths with `.` and `..` segments, Windows drive letters for `file:`, queries, fragments, base URLs) and the URL serializer, with validation errors reported by name alongside the result.
 Done when: every `urltestdata.json` case passes except ones whose input needs IDNA, which are listed for M3.
 
+### How to do M2
+
+Status on 2026-12-08: 647 of 915 pass. `docs/M2-failures.md` lists all 268 failing cases, grouped into 14 causes, each case under the first cause that breaks it. The failures are not scattered. Most come from a few rules of the URL Standard that the parser gets wrong everywhere, and one of them (F1) also breaks every `file:///` base, so its cases fail whatever else is right.
+
+Rules:
+- Work cause by cause in the order below, one pull request per cause. For each cause, read the named state or algorithm in the URL Standard (url.spec.whatwg.org, "basic URL parser") and make the code follow its steps one for one. Don't patch around a symptom.
+- A change for one cause should flip only that cause's cases. If it flips nothing, or breaks a passing case, read the spec text for that state again and redo the change; don't keep it, and don't stack another tweak on it.
+- To see every mismatch, run `swift test --filter URLDiagTests 2>&1 | grep '^DIAG'`. It prints each failing case's input, its base, our base's `href`, our `href`, and the expected one. Check `ourBase` first: if our base is wrong, fix that cause first.
+- Keep files under 400 lines: split `Parser.swift` by state group (scheme and relative states, authority and host states, path states, file states) as part of the first change that touches each group.
+- After each cause, remove its cases from `expected-failures.txt`, and update the counts in `STATUS.md`.
+
+Order (case counts as of 2026-12-08):
+1. **S1** (19) and **S2** (8), the URL record and serializer: a URL's host is either missing or a string, and the empty string is a real host (`foo://` keeps its `//`). Add the `/.` prefix the serializer writes when there is no host and the path has more than one segment and starts with an empty one.
+2. **F1** (50), the file host state and path start state: `file:///tmp` gets an extra empty path segment. Fixing it repairs every case with a `file:///` base.
+3. **T1** (6) and **T2** (2): `searchParams` is the `application/x-www-form-urlencoded` serialization of the parsed query (`qux` gives `qux=`). Write that parser and serializer now as internal code with unit tests, since M5 needs them too. A `blob:` URL's origin is the origin of the URL in its path, when that URL is `http` or `https`.
+4. **P1** (12), the path state and "shorten a path": a final `.` or `..` leaves an empty last segment (`/foo/.` gives `/foo/`).
+5. **R1** (14) and **R2** (16), the scheme, relative, relative slash, and special authority (ignore) slashes states: `http:foo` against an `http` base is relative, backslashes count as slashes only for special schemes, and a base without a host is not an opaque-path base.
+6. **F2** (30), the file, file slash, and file host states: Windows drive letters (`C|` becomes `C:`), `localhost` becomes the empty host, a file URL has no port, and the drive letter of a file base is kept.
+7. **H1** (15), the host parser for special schemes: percent-decode, then lowercase (ASCII only, since IDNA is M3), then the IPv4 parser with the "ends in a number" check. An empty host is a failure for special schemes, and `[...]` takes a port after it.
+8. **A1** (6), the authority state: the last `@` before the host ends the credentials, and earlier `@` signs are percent-encoded into them.
+9. **H2** (43), the opaque-host parser and port state for non-special schemes: percent-encode with the C0 control set, reject only the forbidden host code points, parse `[...]` as IPv6, and accept a port.
+10. **P2** (28), the opaque path state and the path state for non-special URLs: percent-encode with the C0 control set and the path set, encode the last trailing space before `?` or `#` as `%20`, and treat `\` as an ordinary character.
+11. **IDNA** (19): list these in `expected-failures.txt` with the reason "M3: needs IDNA" and leave them for M3.
+
+Done when the list holds only IDNA cases for `urltestdata.json`. Then remove `URLDiagTests` or keep it as a documented diagnostic.
+
 ## M3: IDNA
 UTS #46 processing for domain to ASCII and back (mapping, normalization to NFC done by the library's own generated tables since Foundation differs by platform, Punycode, CheckHyphens off, CheckBidi and CheckJoiners on, as the URL Standard sets them).
 Done when: `toascii.json` and every applicable line of `IdnaTestV2.txt` pass, and `expected-failures.txt` is empty for `urltestdata.json`.
