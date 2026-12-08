@@ -32,6 +32,8 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 
 - 2026-12-07: attempted non-special-path fix (scheme branch `//` check off-by-2) — regressed 74 unexpected-fail; reverted; removed scratch-dbg.swift. Baseline 640/275, check.sh green.
 
+- 2026-12-08: .fileHost Windows-drive-letter quirk added (keep buffer, .path) — 647/268, 0 unexpected.
+
 ## Log
 
 - 2026-12-03: repository set up with README, AGENTS, ROADMAP and STATUS.

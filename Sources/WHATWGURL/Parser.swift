@@ -589,6 +589,13 @@ enum Parser {
 
             case .fileHost:
                 if ch == nil {
+                    // Per spec: if buffer is a Windows drive letter, keep it
+                    // and go to path state (do not parse host).
+                    if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
+                        state = .path
+                        if pointer > 0 { pointer -= 1 }
+                        continue
+                    }
                     if !buffer.isEmpty {
                         if let err = parseHost(buffer, into: &url) {
                             return (nil, err)
@@ -599,6 +606,13 @@ enum Parser {
                     break parseLoop
                 }
                 if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
+                    // Per spec: if buffer is a Windows drive letter, keep it
+                    // and go to path state (do not parse host).
+                    if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
+                        state = .path
+                        if pointer > 0 { pointer -= 1 }
+                        continue
+                    }
                     if !buffer.isEmpty {
                         if let err = parseHost(buffer, into: &url) {
                             return (nil, err)
