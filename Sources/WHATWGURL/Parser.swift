@@ -593,6 +593,7 @@ enum Parser {
                         if let err = parseHost(buffer, into: &url) {
                             return (nil, err)
                         }
+                        if url.host == .domain("localhost") { url.host = .empty }
                         buffer = ""
                     }
                     break parseLoop
@@ -602,6 +603,7 @@ enum Parser {
                         if let err = parseHost(buffer, into: &url) {
                             return (nil, err)
                         }
+                        if url.host == .domain("localhost") { url.host = .empty }
                         buffer = ""
                     }
                     state = .path
