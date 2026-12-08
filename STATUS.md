@@ -3,7 +3,7 @@
 - **Current milestone:** M2 (Parser and serializer)
 - **Last done:** file:// states rewritten per spec (.file/.fileSlash/.fileHost + drive-letter); baseline 640/275 (0 unexpected), expected-failures pruned (30 removed).
 - **Blocked on:** nothing.
-- **Next step:** non-special path/authority handling is the open cluster (~275 failures). Spec-grounded state-machine rewrite needed for `.authority`/`.host`/`.path`; one-turn tweaks keep regressing. Reverted 2026-12-07 `.authority` decrease-pointer fix (275 → 481, 208 unexpected-fail).
+- **Next step:** work through ROADMAP "How to do M2" in order, starting with S1 and S2 (empty host vs no host in the URL record and serializer). `docs/M2-failures.md` lists every failing case by cause; `swift test --filter URLDiagTests` shows the current mismatches.
 
 - 2026-12-05: forbidden-host fix; 532/915 passing; pushed 1ca32d6.
 - 2026-12-05: relative-slash special-branch fix; 543/915 passing; pushed c686889 (CI 47551373091 green).
