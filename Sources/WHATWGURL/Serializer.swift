@@ -30,7 +30,7 @@ enum Serializer {
             let p = port(url)
             if !p.isEmpty { s += ":" + p }
         }
-        s += path(url)
+        s += hrefPath(url)
         if let q = url.query { s += "?" + q }
         if let f = url.fragment { s += "#" + f }
         return s
@@ -84,6 +84,22 @@ enum Serializer {
             guard let first = url.path.first else { return "/" }
             let rest = url.path.dropFirst().joined(separator: "/")
             return "/" + rest
+        }
+        return url.path.joined(separator: "/")
+    }
+
+    /// The path as it appears in the `href` serialization. For non-special
+    /// URLs with no host whose path has at least three segments and whose
+    /// first two are both empty, the serializer emits a leading `/.` before
+    /// the joined path (the URL Standard's "host is null and the first path
+    /// item is the empty string" rule). The `pathname` accessor does NOT
+    /// include this prefix — it is only in the href.
+    static func hrefPath(_ url: ParsedURL) -> String {
+        if url.isSpecial {
+            return path(url)
+        }
+        if !url.hasHost, url.path.count > 2, url.path.first == "", url.path[1] == "" {
+            return "/." + url.path.joined(separator: "/")
         }
         return url.path.joined(separator: "/")
     }

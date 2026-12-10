@@ -211,17 +211,10 @@ urltestdata.json#666: href: got ":??x", want "sc://%C3%B1?x"; protocol: got ":",
 urltestdata.json#669: href: got "sc:////", want "sc:///"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "////", want "/"
 urltestdata.json#670: href: got "sc://///", want "sc:////"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////", want "//"
 urltestdata.json#671: href: got "sc://///x/", want "sc:////x/"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////x/", want "//x/"
-urltestdata.json#684: href: got "non-spec://", want "non-spec:/.//"
-urltestdata.json#685: href: got "non-spec://", want "non-spec:/.//"
-urltestdata.json#686: href: got "non-spec:/a//", want "non-spec:/.//"; pathname: got "/a//", want "//"
-urltestdata.json#687: href: got "non-spec://path", want "non-spec:/.//path"
-urltestdata.json#688: href: got "non-spec://path", want "non-spec:/.//path"
-urltestdata.json#689: href: got "non-spec:/a//path", want "non-spec:/.//path"; pathname: got "/a//path", want "//path"
 urltestdata.json#690: href: got "non-spec://.//path", want "non-spec:/.//path"; pathname: got "//.//path", want "//path"
 urltestdata.json#691: href: got "non-spec://..//path", want "non-spec:/.//path"; pathname: got "//..//path", want "//path"
 urltestdata.json#692: href: got "non-spec:/p//path", want "non-spec:/.//path"; pathname: got "/p//path", want "//path"
 urltestdata.json#693: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#694: href: got "non-spec://p", want "non-spec:/.//p"
 urltestdata.json#695: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#696: href: got "non-spec://p/path", want "non-spec:/path"; pathname: got "//p/path", want "/path"
 urltestdata.json#697: expected parse, got failure (error: invalid-host)
@@ -298,4 +291,3 @@ urltestdata.json#904: href: got "foo:/\\/a", want "foo://foo/\\/a"
 urltestdata.json#905: href: got "foo:/\\/a", want "foo://foo/\\\\a"; pathname: got "/\\/a", want "/\\\\a"
 urltestdata.json#910: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#913: href: got "git://a??q2", want "git:/.//a?q2"; search: got "??q2", want "?q2"
-urltestdata.json#914: href: got "git://a?q##h", want "git:/.//a?q#h"; hash: got "##h", want "#h"
