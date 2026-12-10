@@ -13,7 +13,11 @@ enum Serializer {
     /// Serialize `url` to its `href` form.
     static func serialize(_ url: ParsedURL) -> String {
         var s = url.scheme + ":"
-        let hasAuthority = url.isSpecial || url.host != .empty
+        // A host is either missing or a string; the empty string is a real
+        // host (`foo://` keeps its `//`). `hasHost` is set by the parser when
+        // `//` is seen (authority/host states) or the file state sets the
+        // host to the empty string. Special URLs always have a host.
+        let hasAuthority = url.isSpecial || url.hasHost
             || !url.username.isEmpty || !url.password.isEmpty
         if hasAuthority {
             s += "//"
