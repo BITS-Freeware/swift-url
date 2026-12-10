@@ -29,13 +29,11 @@ struct ParsedURL: Sendable, Hashable {
     var query: String? = nil
     var fragment: String? = nil
 
-    /// True when the URL has a host (special or non-special with `//`).
-    var hasHost: Bool {
-        switch host {
-        case .empty: return false
-        default: return true
-        }
-    }
+    /// True when the URL has a host (present, possibly empty). Set by the
+    /// parser when `//` is seen (authority/host states) or when the file
+    /// state sets the host to the empty string. The serializer uses this to
+    /// decide whether to emit `//` (host non-null) or not (host missing).
+    var hasHost: Bool = false
 
     /// "Shorten" the path (URL Standard): remove the last item, and if the
     /// path is still non-empty and its last item is the empty string, remove
@@ -148,6 +146,7 @@ enum Parser {
             url.username = b.username
             url.password = b.password
             url.host = b.host
+            url.hasHost = b.hasHost
             url.port = b.port
             url.path = b.path
             url.query = b.query
@@ -212,6 +211,9 @@ enum Parser {
                         url.isSpecial = true
                         if lower == "file" {
                             url.isFile = true
+                            // File state: "Set url's host to the empty string."
+                            // The host is present (empty), not missing.
+                            url.hasHost = true
                             state = .file
                             buffer = ""
                             advance()
@@ -227,6 +229,8 @@ enum Parser {
                             && chars[pointer + 1] == "/"
                             && chars[pointer + 2] == "/" {
                             pointer += 2
+                            // "://" seen: the host is present (possibly empty).
+                            url.hasHost = true
                             state = .authority
                         } else {
                             // Cannot-be-a-base URL.
@@ -266,6 +270,7 @@ enum Parser {
                     url.scheme = "file"
                     url.isSpecial = true
                     url.isFile = true
+                    url.hasHost = true
                     state = .file
                     // decrease pointer by 1 (re-read c): do not advance.
                 } else {
@@ -284,15 +289,19 @@ enum Parser {
                     }
                 } else if ch == "/" && pointer + 1 < chars.count && chars[pointer + 1] == "/" {
                     pointer += 1
+                    url.hasHost = true
                     state = .authority
                     advance()
                 } else if ch == "/" {
+                    url.hasHost = true
                     state = .authority
                     advance()
                 } else if ch == "\\" {
+                    url.hasHost = true
                     state = .authority
                     advance()
                 } else {
+                    url.hasHost = true
                     state = .authority
                     continue
                 }
