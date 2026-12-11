@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M2 (Parser and serializer)
-- **Last done:** H1 trailing hyphen in special host kept; 892/23, 0 unexpected; expected-failures pruned by 2.
+- **Current milestone:** M3 (IDNA)
+- **Last done:** M3 IDNA ToASCII landed: UTS #46 v18.0.0 mapping table (generated from unicode.org), NFC, Punycode encode/decode, domain-parser semantics in the host parser. urltestdata 909/915, toascii 84/87, 0 unexpected. Pushed 515ca55.
 - **Blocked on:** nothing.
-- **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
+- **Next step:** toascii.json's last 3 failures (#20, #22, #70) need CheckBidi/CheckJoiners (bidi-class and joining-type tables). Then urltestdata's 6 remaining (file: `..` edges #590/#644/#645, `///` vs non-special base #669-671). Then IdnaTestV2.txt wiring, M4 setters.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -17,7 +17,7 @@ unexpected-pass, so the expected-failure list only ever shrinks.
 | urltestdata.json | 275 | 915 |
 
 `IdnaTestV2.txt` (Unicode UTS #46 v18.0.0) is vendored but not yet wired
-into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
+into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Needs the Maintainer
 
@@ -25,6 +25,8 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-11: M3 IDNA ToASCII (mapping table, NFC, Punycode, domain parser); urltestdata 909/915, toascii 84/87; expected-failures pruned by 63; pushed 515ca55.
+- 2026-12-11: H1 trailing hyphen kept; 892/915, 0 unexpected; pushed 2658ffc.
 - 2026-12-11: R1 complete (relative slash, scheme-relative authority, slash collapsing); 784/131, 0 unexpected; expected-failures pruned by 11; pushed 1d42b22.
 - 2026-12-11: R2 non-special scheme path-or-authority + opaque path states; 769/146, 0 unexpected; expected-failures pruned by 28; pushed 4ee73f2.
 - 2026-12-11: R1 partial (special authority slashes/ignore-slashes states); 741/174, 0 unexpected; expected-failures pruned by 4; pushed f0fafd7.
