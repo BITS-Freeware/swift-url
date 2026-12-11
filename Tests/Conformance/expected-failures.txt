@@ -54,34 +54,23 @@ urltestdata.json#296: expected parse, got failure (error: invalid-host)
 urltestdata.json#308: expected parse, got failure (error: invalid-host)
 urltestdata.json#315: expected parse, got failure (error: invalid-host)
 urltestdata.json#316: expected parse, got failure (error: invalid-host)
-urltestdata.json#317: expected parse, got failure (error: invalid-host)
 urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
-urltestdata.json#330: href: got "h:", want "h://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#376: href: got "sc://i", want "sc:/i"; pathname: got "//i", want "/i"
 urltestdata.json#377: href: got "sc://i", want "sc://ho/i"; pathname: got "//i", want "/i"
 urltestdata.json#378: href: got "sc://i", want "sc:///i"; pathname: got "//i", want "/i"
-urltestdata.json#393: expected parse, got failure (error: invalid-host)
 urltestdata.json#394: expected parse, got failure (error: invalid-host)
 urltestdata.json#399: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
 urltestdata.json#511: expected parse, got failure (error: invalid-host)
-urltestdata.json#560: expected parse, got failure (error: invalid-host)
-urltestdata.json#662: expected parse, got failure (error: invalid-host)
-urltestdata.json#663: expected parse, got failure (error: invalid-host)
-urltestdata.json#664: expected parse, got failure (error: invalid-host)
-urltestdata.json#665: href: got ":##x", want "sc://%C3%B1#x"; protocol: got ":", want "sc:"; host: got "", want "%C3%B1"; hostname: got "", want "%C3%B1"; hash: got "##x", want "#x"
-urltestdata.json#666: href: got ":??x", want "sc://%C3%B1?x"; protocol: got ":", want "sc:"; host: got "", want "%C3%B1"; hostname: got "", want "%C3%B1"; search: got "??x", want "?x"
 urltestdata.json#669: href: got "sc:////", want "sc:///"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "////", want "/"
 urltestdata.json#670: href: got "sc://///", want "sc:////"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////", want "//"
 urltestdata.json#671: href: got "sc://///x/", want "sc:////x/"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////x/", want "//x/"
 urltestdata.json#690: href: got "non-spec://.//path", want "non-spec:/.//path"; pathname: got "//.//path", want "//path"
 urltestdata.json#691: href: got "non-spec://..//path", want "non-spec:/.//path"; pathname: got "//..//path", want "//path"
-urltestdata.json#697: expected parse, got failure (error: invalid-host)
-urltestdata.json#698: expected parse, got failure (error: invalid-host)
 urltestdata.json#699: expected parse, got failure (error: invalid-host)
 urltestdata.json#700: expected parse, got failure (error: invalid-host)
 urltestdata.json#735: expected parse, got failure (error: invalid-scheme)

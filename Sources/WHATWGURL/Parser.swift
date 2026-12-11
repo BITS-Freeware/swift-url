@@ -1148,14 +1148,53 @@ enum Parser {
             }
             return "invalid-host"
         } else {
-            // Non-special: domain-to-ASCII (or opaque).
-            let domain = DomainToASCII.toASCII(buffer, isBasicURL: false)
-            if let domain {
-                url.host = .domain(domain)
-                return nil
+            // Non-special: the opaque-host parser. It checks forbidden host
+            // code points, then percent-encodes with the C0 control set (which
+            // includes all code points above U+007E, so non-ASCII hosts are
+            // percent-encoded).
+            if HostCodePoint.containsForbiddenHost(buffer) {
+                return "invalid-host"
             }
-            return "invalid-host"
+            // A "%" must be followed by two ASCII hex digits; a code point
+            // that is not a URL code point (and not "%") is invalid.
+            let chars = Array(buffer)
+            var i = 0
+            while i < chars.count {
+                let ch = chars[i]
+                if ch == "%" {
+                    guard i + 2 < chars.count,
+                          isASCIIHexDigit(chars[i + 1]), isASCIIHexDigit(chars[i + 2]) else {
+                        return "invalid-host"
+                    }
+                    i += 3
+                    continue
+                }
+                if !isURLCodePoint(ch) {
+                    return "invalid-host"
+                }
+                i += 1
+            }
+            let encoded = PercentEncode.encode(buffer, using: .c0Control)
+            url.host = .domain(encoded)
+            return nil
         }
+    }
+
+    /// True when `c` is a URL code point: U+0020 to U+007E, or anything
+    /// above U+007E that is not a surrogate or noncharacter. (The spec's
+    /// "URL code point" is a scalar value; for M2 we accept all scalars
+    /// above U+007E.)
+    private static func isURLCodePoint(_ c: Character) -> Bool {
+        guard let a = c.asciiValue else { return true }
+        // ASCII: U+0000 to U+001F and U+007F are not URL code points; the
+        // rest (U+0020 to U+007E) are.
+        return a >= 0x20 && a <= 0x7E
+    }
+
+    /// True when `c` is an ASCII hex digit (0-9, a-f, A-F).
+    private static func isASCIIHexDigit(_ c: Character) -> Bool {
+        guard let a = c.asciiValue else { return false }
+        return (a >= 0x30 && a <= 0x39) || (a >= 0x61 && a <= 0x66) || (a >= 0x41 && a <= 0x46)
     }
 
     /// True when `buffer` is a domain (not a pure numeric IPv4 form).
