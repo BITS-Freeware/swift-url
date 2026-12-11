@@ -71,8 +71,6 @@ urltestdata.json#670: href: got "sc://///", want "sc:////"; host: got "x", want 
 urltestdata.json#671: href: got "sc://///x/", want "sc:////x/"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////x/", want "//x/"
 urltestdata.json#690: href: got "non-spec://.//path", want "non-spec:/.//path"; pathname: got "//.//path", want "//path"
 urltestdata.json#691: href: got "non-spec://..//path", want "non-spec:/.//path"; pathname: got "//..//path", want "//path"
-urltestdata.json#699: expected parse, got failure (error: invalid-host)
-urltestdata.json#700: expected parse, got failure (error: invalid-host)
 urltestdata.json#735: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#737: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#744: href: got "file:////a­b/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a­b/p", want "/p"

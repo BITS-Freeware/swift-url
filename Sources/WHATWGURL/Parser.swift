@@ -490,8 +490,10 @@ enum Parser {
                         return (nil, "empty-host")
                     }
                     if !buffer.isEmpty {
-                        // Split on last ":" to separate host from port.
-                        if let colonIdx = buffer.lastIndex(of: ":") {
+                        // Split on the last ":" outside brackets to separate
+                        // host from port (an IPv6 host keeps its ":" inside
+                        // brackets).
+                        if let colonIdx = lastColonOutsideBrackets(buffer) {
                             let hostPart = String(buffer[..<colonIdx])
                             let portPart = String(buffer[buffer.index(after: colonIdx)...])
                             // The host state's ":" branch fails for an empty
