@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** F2 partial (file: drive-letter normalization + pointer fix + serializer path); 800/115, 0 unexpected; expected-failures pruned by 17.
+- **Last done:** F2 file slash state path reset + pointer fix; 801/114, 0 unexpected; expected-failures pruned by 3.
 - **Blocked on:** nothing.
 - **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
