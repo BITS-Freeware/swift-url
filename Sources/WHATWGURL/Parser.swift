@@ -761,17 +761,6 @@ enum Parser {
                             advance()
                         }
                     }
-                } else if let ch, ch == ":" {
-                    if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
-                        // Drive letter: keep the buffer for path state.
-                        state = .path
-                    } else {
-                        if let err = setFileHost(buffer) { return (nil, err) }
-                        buffer = ""
-                        // ":" ends the host: path state, re-reading c.
-                        state = .path
-                        if pointer > 0 { pointer -= 1 }
-                    }
                 } else if let ch {
                     if isForbiddenHostCodePoint(ch) { bufferHasForbiddenHost = true }
                     buffer.append(ch)

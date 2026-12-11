@@ -51,8 +51,6 @@ toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
-urltestdata.json#84: expected failure but parsed: file:////example:1/
-urltestdata.json#85: expected failure but parsed: file:////example:test/
 urltestdata.json#135: href: got "file://///w|/m", want "file:///w:/m"; pathname: got "///w|/m", want "/w:/m"
 urltestdata.json#137: href: got "file://C||/m/", want "file:///C||/m/"; pathname: got "C||/m/", want "/C||/m/"
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
@@ -94,12 +92,7 @@ urltestdata.json#560: expected parse, got failure (error: invalid-host)
 urltestdata.json#562: expected parse, got failure (error: invalid-host)
 urltestdata.json#564: expected parse, got failure (error: empty-host)
 urltestdata.json#565: expected parse, got failure (error: empty-host)
-urltestdata.json#567: expected parse, got failure (error: invalid-host)
-urltestdata.json#568: href: got "file://d///C:/a/b//..", want "file:///d:/"; host: got "d", want ""; hostname: got "d", want ""; pathname: got "///C:/a/b//..", want "/d:/"
 urltestdata.json#608: expected parse, got failure (error: invalid-host)
-urltestdata.json#611: href: got "file:////[1::8]/C:/", want "file://[1::8]/C:/"; host: got "", want "[1::8]"; hostname: got "", want "[1::8]"; pathname: got "//[1::8]/C:/", want "/C:/"
-urltestdata.json#616: href: got "file://C//host///", want "file:///C:/"; host: got "C", want ""; hostname: got "C", want ""; pathname: got "//host///", want "/C:/"
-urltestdata.json#617: href: got "file:////host////C:/", want "file:///C:/"; pathname: got "//host////C:/", want "/C:/"
 urltestdata.json#657: expected failure but parsed: http://?
 urltestdata.json#658: expected failure but parsed: http://#
 urltestdata.json#662: expected parse, got failure (error: invalid-host)
