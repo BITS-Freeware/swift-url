@@ -17,7 +17,7 @@ import Foundation
 public struct WebAddress: Hashable, Sendable {
     /// The internal structured form. Internal so the public API is the
     /// serialized accessors below.
-    let url: ParsedURL
+    var url: ParsedURL
 
     // MARK: Parsing
 
@@ -99,4 +99,119 @@ public struct WebAddress: Hashable, Sendable {
     /// The scheme with its trailing colon (e.g. `"http:"`). Named
     /// `protocolString` because `protocol` is a Swift keyword.
     public var protocolString: String { url.scheme + ":" }
+
+    // MARK: Setters (URLUtils members)
+    //
+    // Each setter follows the URL Standard's setter steps: it re-parses the
+    // given value with the relevant state override, mutating the URL in
+    // place. A value that fails to parse leaves the URL unchanged.
+
+    /// Set the scheme (the WHATWG `protocol` setter). The given value is
+    /// parsed as a scheme followed by `:`; an empty or invalid value leaves
+    /// the URL unchanged.
+    public mutating func setProtocol(_ newValue: String) {
+        // The protocol setter basic-URL-parses `value + ":"` with the scheme
+        // start state as the state override. A failure leaves the URL alone.
+        var copy = url
+        let error = Parser.parseSetter(newValue + ":", state: .schemeStart, url: &copy)
+        // The scheme state resets the URL when it sees an explicit scheme;
+        // that is exactly what the protocol setter wants. But a scheme that
+        // does not end with ":" (no colon in the value) must not reset. The
+        // parseSetter call appends ":", so a successful parse means the value
+        // was a valid scheme.
+        if error == nil {
+            url = copy
+        }
+    }
+
+    /// Set the username (the WHATWG `username` setter).
+    public mutating func setUsername(_ newValue: String) {
+        guard canHaveUsernamePasswordPort else { return }
+        url.username = PercentEncode.encode(newValue, using: .userInfo)
+    }
+
+    /// Set the password (the WHATWG `password` setter).
+    public mutating func setPassword(_ newValue: String) {
+        guard canHaveUsernamePasswordPort else { return }
+        url.password = PercentEncode.encode(newValue, using: .userInfo)
+    }
+
+    /// Set the host (the WHATWG `host` setter). A value with an opaque path
+    /// leaves the URL unchanged.
+    public mutating func setHost(_ newValue: String) {
+        guard !url.isOpaquePath else { return }
+        var copy = url
+        let error = Parser.parseSetter(newValue, state: .host, url: &copy)
+        if error == nil { url = copy }
+    }
+
+    /// Set the hostname (the WHATWG `hostname` setter).
+    public mutating func setHostname(_ newValue: String) {
+        guard !url.isOpaquePath else { return }
+        var copy = url
+        let error = Parser.parseSetter(newValue, state: .hostname, url: &copy)
+        if error == nil { url = copy }
+    }
+
+    /// Set the port (the WHATWG `port` setter). The empty string clears the
+    /// port; an invalid port leaves the URL unchanged.
+    public mutating func setPort(_ newValue: String) {
+        guard canHaveUsernamePasswordPort else { return }
+        if newValue.isEmpty {
+            url.port = nil
+            return
+        }
+        var copy = url
+        let error = Parser.parseSetter(newValue, state: .hostPort, url: &copy)
+        if error == nil { url = copy }
+    }
+
+    /// Set the path (the WHATWG `pathname` setter). An opaque path leaves the
+    /// URL unchanged.
+    public mutating func setPathname(_ newValue: String) {
+        guard !url.isOpaquePath else { return }
+        url.path = []
+        var copy = url
+        let error = Parser.parseSetter(newValue, state: .pathStart, url: &copy)
+        if error == nil { url = copy }
+    }
+
+    /// Set the search (the WHATWG `search` setter). The empty string clears
+    /// the query.
+    public mutating func setSearch(_ newValue: String) {
+        if newValue.isEmpty {
+            url.query = nil
+            return
+        }
+        var input = newValue
+        if input.hasPrefix("?") { input.removeFirst() }
+        url.query = ""
+        var copy = url
+        let error = Parser.parseSetter(input, state: .query, url: &copy)
+        if error == nil { url = copy }
+    }
+
+    /// Set the fragment (the WHATWG `hash` setter). The empty string clears
+    /// the fragment.
+    public mutating func setHash(_ newValue: String) {
+        if newValue.isEmpty {
+            url.fragment = nil
+            return
+        }
+        var input = newValue
+        if input.hasPrefix("#") { input.removeFirst() }
+        url.fragment = ""
+        var copy = url
+        let error = Parser.parseSetter(input, state: .fragment, url: &copy)
+        if error == nil { url = copy }
+    }
+
+    /// A URL cannot have a username/password/port when its host is null or
+    /// the empty string, or its scheme is `file`.
+    private var canHaveUsernamePasswordPort: Bool {
+        if url.isFile { return false }
+        if !url.hasHost { return false }
+        if case .empty = url.host { return false }
+        return true
+    }
 }

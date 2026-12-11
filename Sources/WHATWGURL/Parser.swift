@@ -115,6 +115,7 @@ enum ParserState: Sendable {
     case hostPort
     case pathOrAuthority
     case opaquePath
+    case pathStart
     case path
     case specialAuthoritySlashes
     case specialAuthorityIgnoreSlashes
@@ -141,6 +142,22 @@ enum Parser {
             return (WebAddress(url: url), nil)
         }
         return (nil, result.error)
+    }
+
+    /// The setter form of the basic URL parser: parse `input` with `state`
+    /// as the state override, mutating `url` in place. Returns the error name
+    /// on failure; `url` is left unchanged on failure.
+    static func parseSetter(
+        _ input: String,
+        state: ParserState,
+        url: inout ParsedURL
+    ) -> String? {
+        var optional: ParsedURL? = url
+        let error = parseInternal(input, base: nil, stateOverride: state, into: &optional, allowFailure: false)
+        if let result = optional {
+            url = result
+        }
+        return error
     }
 
     /// Parse and return the internal `ParsedURL` directly.
@@ -173,8 +190,13 @@ enum Parser {
         var chars = Array(input)
         chars.removeAll { $0 == "\t" || $0 == "\n" || $0 == "\r" }
         // Remove the leading and trailing C0 control or space from input.
-        while let f = chars.first, isC0ControlOrSpace(f) { chars.removeFirst() }
-        while let l = chars.last, isC0ControlOrSpace(l) { chars.removeLast() }
+        // Only for the plain (return) form: the setter form processes the
+        // value as given (the spec's basic URL parser only strips tab/LF/CR;
+        // the C0/space trim is part of the URL record's href handling).
+        if stateOverride == nil {
+            while let f = chars.first, isC0ControlOrSpace(f) { chars.removeFirst() }
+            while let l = chars.last, isC0ControlOrSpace(l) { chars.removeLast() }
+        }
 
         // The setter form (state override + in-place `url0`) mutates the URL
         // that was passed in; the plain form starts from a fresh URL and
@@ -219,13 +241,16 @@ enum Parser {
         }
 
         // If input is empty and base is present, copy the base and return.
-        if chars.isEmpty {
-            if baseParsed != nil {
-                if allowFailure || isInPlace {
-                    url0 = url
-                }
-                return nil
+        // (With a state override the input is a component value, not a full
+        // URL, so an empty value is processed by the state, not short-circuited
+        // here; e.g. the host setter with "" clears the host.)
+        if chars.isEmpty && baseParsed != nil && stateOverride == nil {
+            if allowFailure || isInPlace {
+                url0 = url
             }
+            return nil
+        }
+        if chars.isEmpty && stateOverride == nil && baseParsed == nil {
             return "empty-input"
         }
 
@@ -304,6 +329,10 @@ enum Parser {
                     buffer = String(ch)
                     state = .scheme
                     advance()
+                } else if stateOverride != nil {
+                    // With a state override (the protocol setter), a non-alpha
+                    // first code point is a failure: the URL is left unchanged.
+                    return "invalid-scheme"
                 } else {
                     state = .noScheme
                     continue
@@ -316,6 +345,34 @@ enum Parser {
                     advance()
                 } else if ch == ":" {
                     let lower = buffer.lowercased()
+                    if stateOverride != nil {
+                        // The protocol setter: validate the new scheme against
+                        // the URL's current scheme and the special/file rules,
+                        // then set the scheme and return. The rest of the URL
+                        // is preserved.
+                        let wasSpecial = url.isSpecial
+                        let hadCredentials = !url.username.isEmpty || !url.password.isEmpty
+                        let hadPort = url.port != nil
+                        let wasFile = url.scheme == "file"
+                        let fileHasEmptyHost: Bool = {
+                            if case .empty = url.host { return url.hasHost }
+                            return false
+                        }()
+                        if wasSpecial && !isSpecialScheme(lower) { return nil }
+                        if !wasSpecial && isSpecialScheme(lower) { return nil }
+                        if (hadCredentials || hadPort) && lower == "file" { return nil }
+                        if wasFile && fileHasEmptyHost { return nil }
+                        url.scheme = lower
+                        url.isSpecial = isSpecialScheme(lower)
+                        url.isFile = lower == "file"
+                        if url.isFile { url.hasHost = true }
+                        url.isCannotBeABase = false
+                        if let def = Parser.defaultPort(for: lower), url.port == def {
+                            url.port = nil
+                        }
+                        if isInPlace { url0 = url }
+                        return nil
+                    }
                     // An explicit scheme means the URL is absolute:
                     // reset from any inherited base components.
                     url = ParsedURL()
@@ -625,6 +682,13 @@ enum Parser {
                 }
 
             case .host:
+                if stateOverride != nil && url.isFile {
+                    // The host setter on a file URL defers to the file host
+                    // state (the spec's "decrease pointer by 1 and set state
+                    // to file host state").
+                    state = .fileHost
+                    continue
+                }
                 if ch == ":" && !insideBrackets {
                     if buffer.hasPrefix("[") {
                         // IPv6.
@@ -653,13 +717,49 @@ enum Parser {
                     url.username = PercentEncode.encode(parts.0, using: .userInfo)
                     url.password = PercentEncode.encode(parts.1, using: .userInfo)
                     buffer = ""
+                    if stateOverride != nil {
+                        // The host/hostname setter with "@": the credentials
+                        // are set, then the hostname state parses the (empty)
+                        // host. With no further input the hostname state's
+                        // EOF branch returns failure for an empty host with
+                        // credentials, leaving the URL unchanged.
+                        state = .hostname
+                        // Continue the loop; the hostname state's EOF branch
+                        // handles the empty buffer and returns the failure.
+                        continue
+                    }
                     state = .hostname
                     advance()
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
-                    // Parse the host.
+                    // Terminator: parse the host and stop (the setter form
+                    // does not continue into the path/query/fragment).
+                    if stateOverride != nil {
+                        if buffer.isEmpty {
+                            // Per the spec: a special URL with an empty buffer
+                            // is a host-missing failure (the URL is left
+                            // unchanged); a non-special URL clears its host.
+                            if url.isSpecial {
+                                return "empty-host"
+                            }
+                            if !url.username.isEmpty || !url.password.isEmpty || url.port != nil {
+                                return "empty-host"
+                            }
+                            url.host = .empty
+                            url.hasHost = true
+                        } else {
+                            if let err = parseHost(buffer, into: &url) {
+                                return err
+                            }
+                            url.hasHost = true
+                        }
+                        buffer = ""
+                        if isInPlace { url0 = url }
+                        return nil
+                    }
                     if let err = parseHost(buffer, into: &url) {
                         return err
                     }
+                    url.hasHost = true
                     buffer = ""
                     if ch == "/" || ch == "\\" {
                         state = .path
@@ -682,15 +782,48 @@ enum Parser {
                     advance()
                 } else {
                     // EOF.
+                    if stateOverride != nil {
+                        if buffer.isEmpty {
+                            // Same rules as the terminator branch.
+                            if url.isSpecial {
+                                return "empty-host"
+                            }
+                            if !url.username.isEmpty || !url.password.isEmpty || url.port != nil {
+                                return "empty-host"
+                            }
+                            url.host = .empty
+                            url.hasHost = true
+                        } else {
+                            if let err = parseHost(buffer, into: &url) {
+                                return err
+                            }
+                            url.hasHost = true
+                        }
+                        buffer = ""
+                        if isInPlace { url0 = url }
+                        return nil
+                    }
                     if let err = parseHost(buffer, into: &url) {
                         return err
                     }
+                    url.hasHost = true
                     buffer = ""
                     break parseLoop
                 }
 
             case .hostname:
+                if stateOverride != nil && url.isFile {
+                    // The hostname/host setter on a file URL defers to the
+                    // file host state (the spec's "decrease pointer by 1 and
+                    // set state to file host state").
+                    state = .fileHost
+                    continue
+                }
                 if ch == ":" && !insideBrackets {
+                    if stateOverride == .hostname {
+                        // The hostname setter forbids a port: ":" is a failure.
+                        return "invalid-host"
+                    }
                     if buffer.hasPrefix("[") {
                         // IPv6.
                         let inner = String(buffer.dropFirst().dropLast())
@@ -720,9 +853,31 @@ enum Parser {
                     state = .host
                     advance()
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
+                    // Terminator: parse the host and stop (the setter form
+                    // does not continue into the path/query/fragment). Per
+                    // the spec: empty buffer with credentials or a port is
+                    // failure; empty buffer otherwise sets an empty host.
+                    if stateOverride != nil {
+                        if buffer.isEmpty {
+                            if !url.username.isEmpty || !url.password.isEmpty || url.port != nil {
+                                return "empty-host"
+                            }
+                            url.host = .empty
+                            url.hasHost = true
+                        } else {
+                            if let err = parseHost(buffer, into: &url) {
+                                return err
+                            }
+                            url.hasHost = true
+                        }
+                        buffer = ""
+                        if isInPlace { url0 = url }
+                        return nil
+                    }
                     if let err = parseHost(buffer, into: &url) {
                         return err
                     }
+                    url.hasHost = true
                     buffer = ""
                     if ch == "/" || ch == "\\" {
                         state = .path
@@ -745,10 +900,35 @@ enum Parser {
                     advance()
                 } else {
                     // EOF.
+                    if stateOverride != nil {
+                        // Per the spec: empty buffer with credentials or a
+                        // port is failure; empty buffer otherwise sets an
+                        // empty host; non-empty buffer is parsed.
+                        if buffer.isEmpty {
+                            if !url.username.isEmpty || !url.password.isEmpty || url.port != nil {
+                                return "empty-host"
+                            }
+                            url.host = .empty
+                            url.hasHost = true
+                        } else {
+                            if let err = parseHost(buffer, into: &url) {
+                                return err
+                            }
+                            url.hasHost = true
+                        }
+                        buffer = ""
+                        if isInPlace { url0 = url }
+                        return nil
+                    }
                     if let err = parseHost(buffer, into: &url) {
                         return err
                     }
+                    url.hasHost = true
                     buffer = ""
+                    if stateOverride != nil {
+                        if isInPlace { url0 = url }
+                        return nil
+                    }
                     break parseLoop
                 }
 
@@ -910,6 +1090,10 @@ enum Parser {
                     } else {
                         if let err = setFileHost(buffer) { return err }
                         buffer = ""
+                        if stateOverride != nil {
+                            if isInPlace { url0 = url }
+                            return nil
+                        }
                         break parseLoop
                     }
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
@@ -919,6 +1103,10 @@ enum Parser {
                     } else {
                         if let err = setFileHost(buffer) { return err }
                         buffer = ""
+                        if stateOverride != nil {
+                            if isInPlace { url0 = url }
+                            return nil
+                        }
                         if ch == "/" || ch == "\\" {
                             // "/" or "\" -> path state. Leave the pointer ON
                             // the slash so path state consumes it as the
@@ -1042,6 +1230,50 @@ enum Parser {
                     break parseLoop
                 }
 
+            case .pathStart:
+                // Path start state (URL Standard). Reached by the pathname
+                // setter (the state override form). For a special URL a
+                // backslash is an invalid-reverse-solidus error but still
+                // starts the path; any other code point goes to path state,
+                // re-read unless it is a slash. For a non-special URL the
+                // `?`/`#` branches only apply without a state override, so
+                // a leading `?`/`#` is an ordinary path character (WPT
+                // pathname#16-21). With a state override and a null host at
+                // EOF, the empty root segment is appended.
+                //
+                // This loop has no auto-advance: each branch that consumes a
+                // code point calls advance() itself.
+                if url.isSpecial {
+                    if let ch, ch == "\\" {
+                        // invalid-reverse-solidus: still starts the path.
+                        state = .path
+                        advance()
+                    } else if let ch, ch != "/" {
+                        // Go to path state and re-read c (do not advance).
+                        state = .path
+                    } else if let ch {
+                        // A slash: consume it, then path state.
+                        state = .path
+                        advance()
+                    } else {
+                        // EOF with a state override and a null host: append
+                        // the root segment.
+                        if stateOverride != nil, !url.hasHost {
+                            url.path.append("")
+                        }
+                        break parseLoop
+                    }
+                } else if let ch {
+                    // Non-special: go to path state and re-read c.
+                    state = .path
+                } else {
+                    // EOF.
+                    if stateOverride != nil, !url.hasHost {
+                        url.path.append("")
+                    }
+                    break parseLoop
+                }
+
             case .path:
                 if let ch, ch == "/" || (url.isSpecial && ch == "\\") {
                     // Flush buffer (even if empty) to end the current segment.
@@ -1049,16 +1281,25 @@ enum Parser {
                     // URLs; for non-special URLs it is an ordinary character.
                     flushPathSegment(c: ch)
                     advance()
-                } else if ch == "?" {
-                    flushPathSegment(c: ch)
-                    url.query = ""
-                    state = .query
-                    advance()
-                } else if ch == "#" {
-                    flushPathSegment(c: ch)
-                    url.fragment = ""
-                    state = .fragment
-                    advance()
+                } else if let ch, ch == "?" || ch == "#" {
+                    // With a state override, `?` and `#` are ordinary path
+                    // characters (the spec's terminator branch requires
+                    // "state override is not given"). Without one they end the
+                    // path and start the query or fragment.
+                    if stateOverride == nil {
+                        flushPathSegment(c: ch)
+                        if ch == "?" {
+                            url.query = ""
+                            state = .query
+                        } else {
+                            url.fragment = ""
+                            state = .fragment
+                        }
+                        advance()
+                    } else {
+                        buffer.append(PercentEncode.encode(String(ch), using: .path))
+                        advance()
+                    }
                 } else if let ch {
                     // The spec percent-encodes each code point with the path
                     // percent-encode set as it is accumulated, so the buffer
@@ -1128,7 +1369,7 @@ enum Parser {
                 }
 
             case .query:
-                if ch == "#" {
+                if ch == "#" && stateOverride == nil {
                     // Flush query buffer.
                     let set: PercentEncodeSet = url.isSpecial ? .specialQuery : .query
                     url.query = PercentEncode.encode(buffer, using: set)

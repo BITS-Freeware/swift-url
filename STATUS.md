@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M3 (IDNA) — ToASCII core landed; CheckBidi/CheckJoiners and IdnaTestV2 wiring remain
-- **Last done:** IdnaTestV2 harness wired — 2328 applicable lines pass, 0 unexpected; toascii 87/87, urltestdata 915/915. M3's ToASCII gate is met except ToUnicode (the "and back" half). Pushed 6f8acbe.
+- **Current milestone:** M4 (Setters and the API) — setters landed; 42 of 284 `setters_tests.json` cases still fail (listed)
+- **Last done:** Setter state-override form: host/hostname/path-start/query states honour the override per spec; setters_tests 242/284, 0 unexpected; urltestdata 915/915, toascii 87/87, IdnaTestV2 2328/2328.
 - **Blocked on:** nothing.
-- **Next step:** M3 still needs ToUnicode (domain to Unicode, the "and back" half) to fully meet its Done-when, then M4 setters. IdnaTestV2 applicable lines pass; the skipped lines are documented in the harness.
+- **Next step:** M4 — fix the 42 remaining setter cases (host-replacement, port-state terminator, non-special path serialization, protocol tab-strip), then M4's API/conversion tests, then M5.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -25,6 +25,7 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-11: M4 setters state-override form; setters_tests 242/284 (42 listed), 0 unexpected.
 - 2026-12-11: IdnaTestV2 harness, 2328 applicable lines pass; pushed 6f8acbe.
 - 2026-12-11: urltestdata 915/915 (empty expected-failures); empty-authority slash runs + file root-path seed; pushed 4c56806.
 - 2026-12-11: IDNA code-point label split + checksEnabled; toascii 87/87, urltestdata 909/915; pushed b4f19a0.

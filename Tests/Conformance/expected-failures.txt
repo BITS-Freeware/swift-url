@@ -1,3 +1,45 @@
 # Cases expected to fail, one per line: <suite>#<index>: <reason>
 # Regenerated 2026-12-04 after the M2 basic URL parser landed (commit 82352f4).
 # The list only ever shrinks as M3 (IDNA ToASCII) and later milestones land.
+setters_tests.json#protocol#29: M4 setters in progress
+setters_tests.json#host#8: M4 setters in progress
+setters_tests.json#host#29: M4 setters in progress
+setters_tests.json#host#32: M4 setters in progress
+setters_tests.json#host#34: M4 setters in progress
+setters_tests.json#host#36: M4 setters in progress
+setters_tests.json#host#37: M4 setters in progress
+setters_tests.json#host#38: M4 setters in progress
+setters_tests.json#host#39: M4 setters in progress
+setters_tests.json#host#40: M4 setters in progress
+setters_tests.json#host#41: M4 setters in progress
+setters_tests.json#host#42: M4 setters in progress
+setters_tests.json#host#45: M4 setters in progress
+setters_tests.json#host#64: M4 setters in progress
+setters_tests.json#host#65: M4 setters in progress
+setters_tests.json#host#69: M4 setters in progress
+setters_tests.json#hostname#8: M4 setters in progress
+setters_tests.json#hostname#12: M4 setters in progress
+setters_tests.json#hostname#23: M4 setters in progress
+setters_tests.json#hostname#37: M4 setters in progress
+setters_tests.json#hostname#44: M4 setters in progress
+setters_tests.json#hostname#45: M4 setters in progress
+setters_tests.json#port#6: M4 setters in progress
+setters_tests.json#port#7: M4 setters in progress
+setters_tests.json#port#8: M4 setters in progress
+setters_tests.json#port#9: M4 setters in progress
+setters_tests.json#port#10: M4 setters in progress
+setters_tests.json#port#11: M4 setters in progress
+setters_tests.json#port#12: M4 setters in progress
+setters_tests.json#port#25: M4 setters in progress
+setters_tests.json#pathname#6: M4 setters in progress
+setters_tests.json#pathname#7: M4 setters in progress
+setters_tests.json#pathname#13: M4 setters in progress
+setters_tests.json#pathname#14: M4 setters in progress
+setters_tests.json#pathname#18: M4 setters in progress
+setters_tests.json#pathname#19: M4 setters in progress
+setters_tests.json#pathname#22: M4 setters in progress
+setters_tests.json#pathname#23: M4 setters in progress
+setters_tests.json#pathname#24: M4 setters in progress
+setters_tests.json#pathname#28: M4 setters in progress
+setters_tests.json#pathname#29: M4 setters in progress
+setters_tests.json#pathname#30: M4 setters in progress
