@@ -128,13 +128,7 @@ urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
 urltestdata.json#511: expected parse, got failure (error: invalid-host)
-urltestdata.json#517: searchParams: got "?a=b&c=d", want "%3Fa=b&c=d"
 urltestdata.json#518: expected parse, got failure (error: empty-host)
-urltestdata.json#521: searchParams: got "qux", want "qux="
-urltestdata.json#522: searchParams: got "qux", want "qux="
-urltestdata.json#523: searchParams: got "qux", want "qux="
-urltestdata.json#524: searchParams: got "qux", want "qux="
-urltestdata.json#525: searchParams: got "qux", want "qux="
 urltestdata.json#560: expected parse, got failure (error: invalid-host)
 urltestdata.json#562: expected parse, got failure (error: invalid-host)
 urltestdata.json#564: expected parse, got failure (error: empty-host)
@@ -180,8 +174,6 @@ urltestdata.json#697: expected parse, got failure (error: invalid-host)
 urltestdata.json#698: expected parse, got failure (error: invalid-host)
 urltestdata.json#699: expected parse, got failure (error: invalid-host)
 urltestdata.json#700: expected parse, got failure (error: invalid-host)
-urltestdata.json#703: origin: got "null", want "https://example.com"
-urltestdata.json#704: origin: got "null", want "http://example.org:88"
 urltestdata.json#716: href: got "http://0X7F.0.0.0X7G", want "http://0x7f.0.0.0x7g/"; host: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; hostname: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; pathname: got "", want "/"
 urltestdata.json#734: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#735: expected parse, got failure (error: invalid-scheme)

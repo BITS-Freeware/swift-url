@@ -8,6 +8,7 @@
 import Foundation
 import XCTest
 import WHATWGURL
+@testable import WHATWGURL
 
 // A single urltestdata case, decoded.
 private struct URLTestEntry: Decodable {
@@ -86,7 +87,11 @@ final class URLTestDataTests: XCTestCase {
         check(url.search, e.search, "search")
         check(url.hash, e.hash, "hash")
         if let sp = e.searchParams {
-            check(url.query, sp, "searchParams")
+            // The searchParams field is the query's application/x-www-form-
+            // urlencoded serialization, not the raw query (per ROADMAP M2 T1).
+            let q = url.query
+            let gotSP = q.isEmpty ? "" : FormURLEncoded.searchParams(ofQuery: q)
+            check(gotSP, sp, "searchParams")
         }
 
         if problems.isEmpty {

@@ -38,8 +38,23 @@ enum Serializer {
 
     // MARK: origin
 
-    /// The origin, per the URL Standard's origin rules.
+    /// The origin, per the URL Standard's origin rules. A `blob:` URL's
+    /// origin is the origin of the URL in its path, when that URL is `http`
+    /// or `https` (otherwise `null`).
     static func origin(_ url: ParsedURL) -> String {
+        if url.scheme == "blob" {
+            // The blob URL's path is the inner URL. Parse it and return its
+            // origin; if it is not a special (http/https) URL, the origin is
+            // null.
+            let inner = url.path.joined(separator: "/")
+            let (innerURL, err) = Parser.parse(inner, base: nil)
+            guard err == nil, let innerURL else { return "null" }
+            let iu = innerURL.url
+            if iu.isSpecial && (iu.scheme == "http" || iu.scheme == "https") {
+                return origin(iu)
+            }
+            return "null"
+        }
         guard url.isSpecial else { return "null" }
         var s = url.scheme + "://" + host(url)
         let p = port(url)
