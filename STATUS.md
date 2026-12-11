@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M5 (Query parameters) — SearchParams type + urlencoded-parser + operation conformance landed; M5's Done-when is met
-- **Last done:** URLSearchParams operation cases (get/getAll/has/append/set/delete/size) ported into URLSearchParamsOperationTests (10 scenarios green) + two-argument has(name, value). Pushed 58eda78. urlencoded-parser 35/35. M4 setters at 281/284 (3 pathname cases listed).
+- **Current milestone:** M6 (Performance) — benchmark landed; M6's Done-when is met
+- **Last done:** Benchmark executable (urltestdata 915x1000 + generated 100k URLs), docs/PERF.md records the numbers, check.sh runs it in full mode (--quick skips). Pushed 53a191c. ~262k URLs/s on the conformance corpus.
 - **Blocked on:** nothing.
-- **Next step:** M6 (benchmark: parse+serialize urltestdata 1000x and a generated 100k-URL list, record in docs/PERF.md, quick mode in check.sh), then M7 (README + CHANGELOG + v0.1.0 tag).
+- **Next step:** M7 (README API guide with test-verified examples, CHANGELOG.md, tag v0.1.0 on a CI-green commit; then list "Move to BITS-Freeware" under Needs the Maintainer).
 
 ## M0 starting pass counts (2026-12-03)
 
