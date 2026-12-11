@@ -354,11 +354,12 @@ enum Parser {
                     state = .specialAuthorityIgnoreSlashes
                     advance()
                 } else if ch == "/" || ch == "\\" {
-                    // A single "/" or "\": collapse it through the
-                    // ignore-slashes state (special-scheme-missing-following-
-                    // solidus is a validation error, not a failure).
-                    url.hasHost = true
-                    state = .specialAuthorityIgnoreSlashes
+                    // A single "/" or "\" (not "//"): special-scheme-missing-
+                    // following-solidus validation error. Go to relative state
+                    // and re-read c (the scheme state already advanced past
+                    // the ":", so c is this slash). This is how `http:/path`
+                    // and `http:/` resolve as path-relative URLs.
+                    state = .relative
                 } else {
                     // No leading "//": special-scheme-missing-following-solidus
                     // validation error. Go to relative state. The scheme
