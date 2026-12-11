@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** H1 special hosts lowercased before parsing; 820/95, 0 unexpected; expected-failures pruned by 6.
+- **Last done:** H1/H2 IPv6 brackets, empty-host-with-port, special empty host; 834/81, 0 unexpected; expected-failures pruned by 14.
 - **Blocked on:** nothing.
 - **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
