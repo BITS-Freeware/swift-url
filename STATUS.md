@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M3 (IDNA) — ToASCII core landed; CheckBidi/CheckJoiners and IdnaTestV2 wiring remain
-- **Last done:** M3 CheckBidi + CheckJoiners landed; toascii.json 87/87, urltestdata 909/915, 0 unexpected. Pushed 2b5c9f8.
+- **Last done:** IDNA label splitting fixed (code-point level) + checksEnabled parameter for the IdnaTestV2 oracle mode; toascii.json 87/87, urltestdata 909/915. Pushed b4f19a0.
 - **Blocked on:** nothing.
-- **Next step:** wire IdnaTestV2.txt (6396 lines) into the harness and run it against ToASCII/ToUnicode; then M4 setters.
+- **Next step:** IdnaTestV2 probe shows 4252/6396 matching with checks off; remaining mismatches are mapping-table version issues (U+2488), xn-- oracle differences, and surrogates. Decide how to treat those, then wire the harness. Then M4 setters.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -25,6 +25,7 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-11: IDNA code-point label split + checksEnabled; toascii 87/87, urltestdata 909/915; pushed b4f19a0.
 - 2026-12-11: M3 CheckBidi + CheckJoiners; toascii 87/87, urltestdata 909/915; pushed 2b5c9f8.
 - 2026-12-11: M3 IDNA ToASCII (mapping table, NFC, Punycode, domain parser); urltestdata 909/915, toascii 84/87; expected-failures pruned by 63; pushed 515ca55.
 - 2026-12-11: H1 trailing hyphen kept; 892/915, 0 unexpected; pushed 2658ffc.
