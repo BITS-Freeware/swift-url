@@ -39,9 +39,12 @@ public enum DomainToASCII {
     ///     special URLs; not lowercased for non-special URLs).
     ///   - isBasicURL: True when the URL is special. Affects whether a
     ///     pure-ASCII domain with a dot still goes through IDNA.
+    ///   - checksEnabled: Whether to run the CheckBidi and CheckJoiners
+    ///     label checks. The URL Standard sets both true; the UTS #46
+    ///     ToASCII defaults (used by the IdnaTestV2 oracle) set both false.
     /// - Returns: The ASCII domain, or `nil` on failure (forbidden code
     ///   point, or a non-ASCII domain before M3).
-    public static func toASCII(_ input: String, isBasicURL: Bool) -> String? {
+    public static func toASCII(_ input: String, isBasicURL: Bool, checksEnabled: Bool = true) -> String? {
         // The URL parser already strips leading/trailing C0 controls from the
         // input, so this algorithm does not re-strip them: a C0 control that
         // survives (e.g. a NUL from a percent-decoded host) is a forbidden
@@ -67,11 +70,14 @@ public enum DomainToASCII {
         // domain (before punycode encoding, which would erase the very
         // characters the checks look at). The URL Standard sets CheckBidi=true
         // and CheckJoiners=true; CheckHyphens follows beStrict (false for the
-        // host parser), so hyphen checks are skipped.
-        for label in domain.split(separator: ".", omittingEmptySubsequences: false) {
-            let s = String(label)
-            if !IDNAChecks.checkBidi(s) { return nil }
-            if !IDNAChecks.checkJoiners(s) { return nil }
+        // host parser), so hyphen checks are skipped. The IdnaTestV2 oracle
+        // uses the UTS #46 defaults (both checks false), so it passes
+        // checksEnabled: false.
+        if checksEnabled {
+            for s in splitOnDot(domain) {
+                if !IDNAChecks.checkBidi(s) { return nil }
+                if !IDNAChecks.checkJoiners(s) { return nil }
+            }
         }
 
         // Step 6: for each label, if it is non-ASCII, punycode-encode it.
@@ -82,10 +88,10 @@ public enum DomainToASCII {
         // labels pass through untouched.
         let inputIsASCII = input.unicodeScalars.allSatisfy { $0.value <= 0x7E }
         var labels: [String] = []
-        for label in domain.split(separator: ".", omittingEmptySubsequences: false) {
-            let s = String(label)
+        for s in splitOnDot(domain) {
             if s.unicodeScalars.contains(where: { $0.value > 0x7E }) {
-                // A non-ASCII label that looks like punycode is invalid.
+                // A non-ASCII label that looks like punycode is invalid
+                // (IgnoreInvalidPunycode=false): the WPT rejects xn--tešla.
                 if s.lowercased().hasPrefix("xn--") { return nil }
                 // Non-ASCII label: punycode-encode.
                 guard let encoded = Punycode.encode(s) else { return nil }
@@ -114,6 +120,25 @@ public enum DomainToASCII {
         // has no digit/dot check; the "ends in a number" check is in the host
         // parser (which then tries IPv4 parsing), not here.
         return domain
+    }
+
+    /// Split a string on U+002E at the code-point level. Swift's
+    /// `split(separator:)` and `Character ==` work on grapheme clusters, so a
+    /// "." followed by a combining mark would not split where IDNA expects;
+    /// iterate over scalars instead.
+    private static func splitOnDot(_ s: String) -> [String] {
+        var result: [String] = []
+        var current = ""
+        for scalar in s.unicodeScalars {
+            if scalar.value == 0x2E {
+                result.append(current)
+                current = ""
+            } else {
+                current.unicodeScalars.append(scalar)
+            }
+        }
+        result.append(current)
+        return result
     }
 
     /// True when `c` is a C0 control (U+0000–U+001F) or a space (U+0020).
