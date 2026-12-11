@@ -1039,8 +1039,14 @@ enum Parser {
                     // c is not EOF:
                     // Set url's query to null.
                     url.query = nil
-                    // Shorten url's path (remove last item).
-                    if !url.path.isEmpty {
+                    // A base with a host and an empty path still has a root:
+                    // seed the empty string so a relative segment lands after
+                    // it (sc://ñ + x -> /x, not x). The seed replaces the
+                    // shorten step (shortening an empty path is a no-op).
+                    if url.path.isEmpty && url.hasHost {
+                        url.path.append("")
+                    } else if !url.path.isEmpty {
+                        // Shorten url's path (remove last item).
                         url.path.removeLast()
                     }
                     // Set state to path state and decrease pointer by 1.
