@@ -147,6 +147,25 @@ enum Parser {
     static func parseInternal(_ input: String, base: WebAddress?)
         -> (url: ParsedURL?, error: String?)
     {
+        var result: ParsedURL? = nil
+        let error = parseInternal(input, base: base, stateOverride: nil, into: &result, allowFailure: true)
+        return (result, error)
+    }
+
+    /// Parse with an optional state override, modifying `into` in place (the
+    /// URL Standard's setter form of the basic URL parser). Returns the error
+    /// name on failure; `into` is left unchanged on failure only where the
+    /// spec leaves it unchanged (the setters mostly mutate in place). When
+    /// `allowFailure` is false (the setter form) a parse failure leaves `into`
+    /// unchanged and returns the error; the plain form passes true and returns
+    /// the result.
+    static func parseInternal(
+        _ input: String,
+        base: WebAddress?,
+        stateOverride: ParserState?,
+        into url0: inout ParsedURL?,
+        allowFailure: Bool = false
+    ) -> String? {
         // Use the base URL's internal form directly.
         let baseParsed: ParsedURL? = base?.url
 
@@ -157,8 +176,13 @@ enum Parser {
         while let f = chars.first, isC0ControlOrSpace(f) { chars.removeFirst() }
         while let l = chars.last, isC0ControlOrSpace(l) { chars.removeLast() }
 
-        var url = ParsedURL()
-        var state: ParserState = .schemeStart
+        // The setter form (state override + in-place `url0`) mutates the URL
+        // that was passed in; the plain form starts from a fresh URL and
+        // returns it. When `url0` is provided it already holds the base's
+        // components (the setters copy them in), so do not reset it.
+        let isInPlace = (url0 != nil)
+        var url: ParsedURL = url0 ?? ParsedURL()
+        var state: ParserState = stateOverride ?? .schemeStart
         var pointer = 0
         var buffer = ""
         var bufferHasForbiddenHost = false
@@ -177,8 +201,9 @@ enum Parser {
         func c() -> Character? { pointer < chars.count ? chars[pointer] : nil }
         func advance() { pointer += 1 }
 
-        // Copy the base URL's components.
-        if let b = baseParsed {
+        // Copy the base URL's components. Only for the plain (return) form;
+        // the in-place setter form already holds them in `url`.
+        if !isInPlace, let b = baseParsed {
             url.scheme = b.scheme
             url.isSpecial = b.isSpecial
             url.isFile = b.isFile
@@ -196,9 +221,12 @@ enum Parser {
         // If input is empty and base is present, copy the base and return.
         if chars.isEmpty {
             if baseParsed != nil {
-                return (url, nil)
+                if allowFailure || isInPlace {
+                    url0 = url
+                }
+                return nil
             }
-            return (nil, "empty-input")
+            return "empty-input"
         }
 
         func flushPathSegment(c: Character?) {
@@ -350,7 +378,7 @@ enum Parser {
                 // No-scheme state (URL Standard).
                 if baseParsed == nil || (baseParsed?.isCannotBeABase == true && ch != "#") {
                     // missing-scheme-non-relative-URL: return failure.
-                    return (nil, "missing-scheme")
+                    return "missing-scheme"
                 }
                 if let b = baseParsed, b.isCannotBeABase {
                     // base has an opaque path and c is "#".
@@ -455,11 +483,11 @@ enum Parser {
                     // A special URL with an empty host buffer is a
                     // host-missing failure (http://#).
                     if buffer.isEmpty && url.isSpecial {
-                        return (nil, "empty-host")
+                        return "empty-host"
                     }
                     if !buffer.isEmpty {
                         if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
+                            return err
                         }
                         buffer = ""
                     }
@@ -501,7 +529,7 @@ enum Parser {
                     // an ordinary host character (and a forbidden host code
                     // point, so the opaque-host parser rejects it).
                     if buffer.isEmpty && (url.isSpecial || atSignSeen) {
-                        return (nil, "empty-host")
+                        return "empty-host"
                     }
                     if !buffer.isEmpty {
                         // Split on the last ":" outside brackets to separate
@@ -514,24 +542,24 @@ enum Parser {
                             // buffer: an empty host with a port is a
                             // host-missing failure.
                             if hostPart.isEmpty {
-                                return (nil, "empty-host")
+                                return "empty-host"
                             }
                             if let err = parseHost(hostPart, into: &url) {
-                                return (nil, err)
+                                return err
                             }
                             if !portPart.isEmpty {
                                 if let p = Int(portPart) {
                                     if p < 0 || p > 65535 {
-                                        return (nil, "port-out-of-range")
+                                        return "port-out-of-range"
                                     }
                                     url.port = p
                                 } else {
-                                    return (nil, "invalid-port")
+                                    return "invalid-port"
                                 }
                             }
                         } else {
                             if let err = parseHost(buffer, into: &url) {
-                                return (nil, err)
+                                return err
                             }
                         }
                         buffer = ""
@@ -561,7 +589,7 @@ enum Parser {
                     // with an empty host buffer is a host-missing failure.
                     if buffer.isEmpty {
                         if url.isSpecial {
-                            return (nil, "empty-host")
+                            return "empty-host"
                         }
                         break parseLoop
                     }
@@ -572,24 +600,24 @@ enum Parser {
                         // buffer: an empty host with a port is a
                         // host-missing failure.
                         if hostPart.isEmpty {
-                            return (nil, "empty-host")
+                            return "empty-host"
                         }
                         if let err = parseHost(hostPart, into: &url) {
-                            return (nil, err)
+                            return err
                         }
                         if !portPart.isEmpty {
                             if let p = Int(portPart) {
                                 if p > 65535 {
-                                    return (nil, "port-out-of-range")
+                                    return "port-out-of-range"
                                 }
                                 url.port = p
                             } else {
-                                return (nil, "invalid-port")
+                                return "invalid-port"
                             }
                         }
                     } else {
                         if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
+                            return err
                         }
                     }
                     buffer = ""
@@ -602,7 +630,7 @@ enum Parser {
                         // IPv6.
                         let inner = String(buffer.dropFirst().dropLast())
                         guard let addr = IPv6.parse(inner) else {
-                            return (nil, "invalid-ipv6")
+                            return "invalid-ipv6"
                         }
                         url.host = .ipv6(addr.pieces)
                         buffer = ""
@@ -611,7 +639,7 @@ enum Parser {
                     } else {
                         // Not IPv6: parse the host, then this is a port.
                         if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
+                            return err
                         }
                         buffer = ""
                         state = .hostPort
@@ -619,7 +647,7 @@ enum Parser {
                     }
                 } else if ch == "@" {
                     if bufferHasForbiddenHost {
-                        return (nil, "forbidden-host-code-point")
+                        return "forbidden-host-code-point"
                     }
                     let parts = splitBufferOnFirstColon(buffer)
                     url.username = PercentEncode.encode(parts.0, using: .userInfo)
@@ -630,7 +658,7 @@ enum Parser {
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     // Parse the host.
                     if let err = parseHost(buffer, into: &url) {
-                        return (nil, err)
+                        return err
                     }
                     buffer = ""
                     if ch == "/" || ch == "\\" {
@@ -655,7 +683,7 @@ enum Parser {
                 } else {
                     // EOF.
                     if let err = parseHost(buffer, into: &url) {
-                        return (nil, err)
+                        return err
                     }
                     buffer = ""
                     break parseLoop
@@ -667,7 +695,7 @@ enum Parser {
                         // IPv6.
                         let inner = String(buffer.dropFirst().dropLast())
                         guard let addr = IPv6.parse(inner) else {
-                            return (nil, "invalid-ipv6")
+                            return "invalid-ipv6"
                         }
                         url.host = .ipv6(addr.pieces)
                         buffer = ""
@@ -675,7 +703,7 @@ enum Parser {
                         advance()
                     } else {
                         if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
+                            return err
                         }
                         buffer = ""
                         state = .hostPort
@@ -683,7 +711,7 @@ enum Parser {
                     }
                 } else if ch == "@" {
                     if bufferHasForbiddenHost {
-                        return (nil, "forbidden-host-code-point")
+                        return "forbidden-host-code-point"
                     }
                     let parts = splitBufferOnFirstColon(buffer)
                     url.username = PercentEncode.encode(parts.0, using: .userInfo)
@@ -693,7 +721,7 @@ enum Parser {
                     advance()
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     if let err = parseHost(buffer, into: &url) {
-                        return (nil, err)
+                        return err
                     }
                     buffer = ""
                     if ch == "/" || ch == "\\" {
@@ -718,7 +746,7 @@ enum Parser {
                 } else {
                     // EOF.
                     if let err = parseHost(buffer, into: &url) {
-                        return (nil, err)
+                        return err
                     }
                     buffer = ""
                     break parseLoop
@@ -744,7 +772,7 @@ enum Parser {
                     if !buffer.isEmpty {
                         let p = Int(buffer)!
                         if p > 65535 {
-                            return (nil, "port-out-of-range")
+                            return "port-out-of-range"
                         }
                         url.port = p
                     }
@@ -759,7 +787,7 @@ enum Parser {
                         state = .path
                     }
                 } else {
-                    return (nil, "invalid-port")
+                    return "invalid-port"
                 }
 
             case .file:
@@ -880,7 +908,7 @@ enum Parser {
                     if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
                         state = .path
                     } else {
-                        if let err = setFileHost(buffer) { return (nil, err) }
+                        if let err = setFileHost(buffer) { return err }
                         buffer = ""
                         break parseLoop
                     }
@@ -889,7 +917,7 @@ enum Parser {
                         // Drive letter: keep the buffer for path state.
                         state = .path
                     } else {
-                        if let err = setFileHost(buffer) { return (nil, err) }
+                        if let err = setFileHost(buffer) { return err }
                         buffer = ""
                         if ch == "/" || ch == "\\" {
                             // "/" or "\" -> path state. Leave the pointer ON
@@ -1152,7 +1180,13 @@ enum Parser {
             url.path = [""]
         }
 
-        return (url, nil)
+        // Write the result back. The plain (return) form always writes the
+        // result; the in-place setter form writes it only on success (a
+        // failure leaves the caller's URL unchanged).
+        if allowFailure || isInPlace {
+            url0 = url
+        }
+        return nil
     }
 
     // MARK: - Host parsing
