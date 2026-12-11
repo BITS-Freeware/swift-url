@@ -89,20 +89,23 @@ enum Serializer {
     }
 
     /// The path (the WHATWG `pathname` accessor). Special URLs always have a
-    /// leading `/`; the parser stores the first segment as `""` for them, so
-    /// joining with `/` reproduces it. An opaque path (a URL path segment)
-    /// serializes as the segment itself, with no leading `/` and no joining.
+    /// leading `/`. When the first segment is `""` (the root produced by a
+    /// leading `/`), it is dropped and the slash is prepended; otherwise
+    /// (e.g. a file URL whose first segment is a normalized Windows drive
+    /// letter) the whole path is joined and a `/` is prepended. An opaque
+    /// path (a URL path segment) serializes as the segment itself, with no
+    /// leading `/` and no joining.
     static func path(_ url: ParsedURL) -> String {
         if url.isOpaquePath {
             return url.path.joined(separator: "")
         }
         if url.isSpecial {
-            // Special URLs always have a leading "/". The parser stores the
-            // first segment as "", so joining with "/" and prepending the
-            // slash reproduces the spec shape (empty path -> "/").
             guard let first = url.path.first else { return "/" }
-            let rest = url.path.dropFirst().joined(separator: "/")
-            return "/" + rest
+            if first.isEmpty {
+                let rest = url.path.dropFirst().joined(separator: "/")
+                return "/" + rest
+            }
+            return "/" + url.path.joined(separator: "/")
         }
         return url.path.joined(separator: "/")
     }

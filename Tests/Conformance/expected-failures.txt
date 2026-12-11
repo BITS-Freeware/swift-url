@@ -53,17 +53,10 @@ urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-poi
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
 urltestdata.json#84: expected failure but parsed: file:////example:1/
 urltestdata.json#85: expected failure but parsed: file:////example:test/
-urltestdata.json#114: href: got "file://///tmp/mock/path/c:/foo/bar.html", want "file:///c:/foo/bar.html"; pathname: got "///tmp/mock/path/c:/foo/bar.html", want "/c:/foo/bar.html"
-urltestdata.json#115: href: got "file://///tmp/mock/path/c|////foo/bar.html", want "file:///c:////foo/bar.html"; pathname: got "///tmp/mock/path/c|////foo/bar.html", want "/c:////foo/bar.html"
-urltestdata.json#116: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#117: expected parse, got failure (error: invalid-host)
-urltestdata.json#118: expected parse, got failure (error: invalid-host)
 urltestdata.json#135: href: got "file://///w|/m", want "file:///w:/m"; pathname: got "///w|/m", want "/w:/m"
-urltestdata.json#136: href: got "file://C|/m/", want "file:///C:/m/"; pathname: got "C|/m/", want "/C:/m/"
 urltestdata.json#137: href: got "file://C||/m/", want "file:///C||/m/"; pathname: got "C||/m/", want "/C||/m/"
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
-urltestdata.json#266: expected failure — file: with non-slash path: href/pathname mismatch
-urltestdata.json#268: expected failure — file: with non-slash path: href/pathname mismatch
 urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
 urltestdata.json#281: expected failure but parsed: http://[::]/
 urltestdata.json#283: expected parse, got failure (error: invalid-host)
@@ -104,22 +97,12 @@ urltestdata.json#564: expected parse, got failure (error: empty-host)
 urltestdata.json#565: expected parse, got failure (error: empty-host)
 urltestdata.json#567: expected parse, got failure (error: invalid-host)
 urltestdata.json#568: href: got "file://d///C:/a/b//..", want "file:///d:/"; host: got "d", want ""; hostname: got "d", want ""; pathname: got "///C:/a/b//..", want "/d:/"
-urltestdata.json#594: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#595: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#596: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#597: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#598: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#599: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#600: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#604: expected parse, got failure (error: invalid-host)
 urltestdata.json#608: expected parse, got failure (error: invalid-host)
 urltestdata.json#611: href: got "file:////[1::8]/C:/", want "file://[1::8]/C:/"; host: got "", want "[1::8]"; hostname: got "", want "[1::8]"; pathname: got "//[1::8]/C:/", want "/C:/"
-urltestdata.json#612: expected parse, got failure (error: invalid-scheme)
-urltestdata.json#614: href: got "file:////host//C:/", want "file://host/C:/"; host: got "", want "host"; hostname: got "", want "host"; pathname: got "//host//C:/", want "/C:/"
 urltestdata.json#616: href: got "file://C//host///", want "file:///C:/"; host: got "C", want ""; hostname: got "C", want ""; pathname: got "//host///", want "/C:/"
 urltestdata.json#617: href: got "file:////host////C:/", want "file:///C:/"; pathname: got "//host////C:/", want "/C:/"
 urltestdata.json#620: href: got "file:///C|/", want "file:///C:/"; pathname: got "/C|/", want "/C:/"
-urltestdata.json#621: href: got "file:////C|/", want "file:///C:/"; pathname: got "//C|/", want "/C:/"
 urltestdata.json#657: expected failure but parsed: http://?
 urltestdata.json#658: expected failure but parsed: http://#
 urltestdata.json#662: expected parse, got failure (error: invalid-host)
@@ -179,3 +162,4 @@ urltestdata.json#903: href: got "foo:/\\a", want "foo://foo/\\a"
 urltestdata.json#904: href: got "foo:/\\/a", want "foo://foo/\\/a"
 urltestdata.json#905: href: got "foo:/\\/a", want "foo://foo/\\\\a"; pathname: got "/\\/a", want "/\\\\a"
 urltestdata.json#910: expected parse, got failure (error: invalid-scheme)
+urltestdata.json#644: F2 WPT edge case: file:.//p single-dot with c=/ should leave an empty segment

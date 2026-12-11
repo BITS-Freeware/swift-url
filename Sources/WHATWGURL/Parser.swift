@@ -193,9 +193,10 @@ enum Parser {
                 if !isSlash { url.path.append("") }
                 return
             }
-            // A normal segment. For a file URL with an empty path, a Windows
-            // drive letter in the buffer is normalized (second code point
-            // becomes ":").
+            // A normal segment. For a file URL with a truly empty path, a
+            // Windows drive letter in the buffer is normalized (second code
+            // point becomes ":"). The path must be empty (not merely hold
+            // the seeded root ""), so `file:///w|m` keeps its `|`.
             var seg = raw
             if url.isFile, url.path.isEmpty, isWindowsDriveLetter(raw) {
                 seg = String(raw.prefix(1)) + ":" + String(raw.dropFirst(2))
@@ -676,9 +677,10 @@ enum Parser {
                     }
                 } else {
                     // No base (or a non-file base): go to path state,
-                    // re-reading c ("decrease pointer by 1").
+                    // re-reading c. The scheme state already advanced past
+                    // the ":", so c is the code point after it; do not
+                    // advance (this codebase has no loop auto-increment).
                     state = .path
-                    if pointer > 0 { pointer -= 1 }
                 }
 
             case .fileSlash:
