@@ -932,10 +932,24 @@ enum Parser {
                 } else if c() == "/" {
                     // The spec's second branch: any URL (special or not) whose
                     // relative slash sees "/" goes to the authority state, so
-                    // "///host" against a base drops the base's host.
+                    // "///host" against a base drops the base's host. When the
+                    // next code point is also "/", the run of slashes is the
+                    // (empty) authority delimiter: consume both, reset the host,
+                    // and let the path state rebuild from the remaining slashes.
+                    // A single "/" followed by a non-slash keeps the base's host
+                    // (WPT /i vs /// against sc:// bases).
                     url.path = []
-                    state = .authority
-                    buffer = ""
+                    if pointer + 1 < chars.count && chars[pointer + 1] == "/" {
+                        url.host = .empty
+                        url.hasHost = true
+                        pointer += 1 // consume the second "/"
+                        advance()
+                        state = .authority
+                        buffer = ""
+                    } else {
+                        state = .authority
+                        buffer = ""
+                    }
                 } else {
                     if let b = baseParsed {
                         url.username = b.username
