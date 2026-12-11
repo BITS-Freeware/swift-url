@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** F1 file: extra empty path segment (file host pointer convention); 717/198, 0 unexpected; expected-failures pruned by 45.
+- **Last done:** T1 searchParams serialization + T2 blob: origin; 725/190, 0 unexpected; expected-failures pruned by 8.
 - **Blocked on:** nothing.
 - **Next step:** work through ROADMAP "How to do M2" in order. `docs/M2-failures.md` lists every failing case by cause; `swift test --filter URLDiagTests` shows current mismatches.
 
@@ -25,6 +25,7 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-10: T1 searchParams serialization + T2 blob: origin; 725/190, 0 unexpected; expected-failures pruned by 8; pushed 3dd22bc.
 - 2026-12-10: F1 file: extra empty path segment (file host pointer convention); 717/198, 0 unexpected; expected-failures pruned by 45; pushed 1286594.
 - 2026-12-10: S2 non-special no-host `/.` prefix fix (Serializer.hrefPath); 672/243, 0 unexpected; expected-failures pruned by 8.
 - 2026-12-08: file-host "localhost" → empty-host quirk in .fileHost; 647/268, 0 unexpected; pushed 9c4d390.
