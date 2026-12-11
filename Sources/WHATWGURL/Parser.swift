@@ -164,6 +164,10 @@ enum Parser {
         var bufferHasForbiddenHost = false
         var insideBrackets = false
         var atSignSeen = false
+        // The spec's passwordTokenSeen persists across "@" signs: once the
+        // first ":" has been seen in the userinfo, every later code point
+        // (including a "%40" from an earlier "@") goes to the password.
+        var passwordTokenSeen = false
         // Where the current authority/host buffer starts in `chars`, so the
         // authority state can re-process it through the host state (the
         // URL Standard's "decrease pointer by buffer's code point length
@@ -461,18 +465,18 @@ enum Parser {
                     // buffer is split on the first ":" into username/password
                     // (per-code-point userinfo percent-encoding). The state
                     // stays in authority, so the LAST "@" is the separator.
+                    // passwordTokenSeen persists across "@" signs.
                     if atSignSeen {
                         buffer = "%40" + buffer
                     }
                     atSignSeen = true
-                    var passwordSeen = false
                     for cp in buffer {
-                        if cp == ":" && !passwordSeen {
-                            passwordSeen = true
+                        if cp == ":" && !passwordTokenSeen {
+                            passwordTokenSeen = true
                             continue
                         }
                         let encoded = PercentEncode.encode(String(cp), using: .userInfo)
-                        if passwordSeen {
+                        if passwordTokenSeen {
                             url.password += encoded
                         } else {
                             url.username += encoded

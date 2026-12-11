@@ -48,7 +48,6 @@ toascii.json#80: got nil, want "xn--zca.com"
 toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
-urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#283: expected parse, got failure (error: invalid-host)
 urltestdata.json#296: expected parse, got failure (error: invalid-host)
 urltestdata.json#308: expected parse, got failure (error: invalid-host)
@@ -67,8 +66,6 @@ urltestdata.json#744: href: got "file:////a­b/p", want "file://ab/p"; host: got
 urltestdata.json#745: href: got "file:////a%C2%ADb/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a%C2%ADb/p", want "/p"
 urltestdata.json#746: href: got "file:////loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "file:///usr/bin"; pathname: got "//loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "/usr/bin"
 urltestdata.json#749: href: got "file:////xn--/p", want "file://xn--/p"; host: got "", want "xn--"; hostname: got "", want "xn--"; pathname: got "//xn--/p", want "/p"
-urltestdata.json#757: expected parse, got failure (error: invalid-host)
-urltestdata.json#758: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#759: expected parse, got failure (error: invalid-host)
 urltestdata.json#798: expected parse, got failure (error: invalid-host)
 urltestdata.json#800: expected failure but parsed: http://foo.0x
