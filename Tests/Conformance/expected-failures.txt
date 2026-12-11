@@ -53,8 +53,6 @@ urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#48: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#53: href: got "http://example.org/foo/bar//foo.com/", want "http://foo.com/"; origin: got "http://example.org", want "http://foo.com"; host: got "example.org", want "foo.com"; hostname: got "example.org", want "foo.com"; pathname: got "/foo/bar//foo.com/", want "/"
-urltestdata.json#54: href: got "http://example.org/foo/bar//a/b:c/d@foo.com/", want "http://a/b:c/d@foo.com/"; origin: got "http://example.org", want "http://a"; host: got "example.org", want "a"; hostname: got "example.org", want "a"; pathname: got "/foo/bar//a/b:c/d@foo.com/", want "/b:c/d@foo.com/"
 urltestdata.json#63: href: got "http://foo/foo/bar//bar", want "http://foo/bar"; pathname: got "/foo/bar//bar", want "/bar"
 urltestdata.json#68: expected parse, got failure (error: invalid-host)
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
@@ -71,13 +69,11 @@ urltestdata.json#118: expected parse, got failure (error: invalid-host)
 urltestdata.json#135: href: got "file://///w|/m", want "file:///w:/m"; pathname: got "///w|/m", want "/w:/m"
 urltestdata.json#136: href: got "file://C|/m/", want "file:///C:/m/"; pathname: got "C|/m/", want "/C:/m/"
 urltestdata.json#137: href: got "file://C||/m/", want "file:///C||/m/"; pathname: got "C||/m/", want "/C||/m/"
-urltestdata.json#183: href: got "http:///www.google.com/foo", want "http://www.google.com/foo"; origin: got "http://", want "http://www.google.com"; host: got "", want "www.google.com"; hostname: got "", want "www.google.com"; pathname: got "/www.google.com/foo", want "/foo"
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
 urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
 urltestdata.json#266: expected failure — file: with non-slash path: href/pathname mismatch
 urltestdata.json#268: expected failure — file: with non-slash path: href/pathname mismatch
 urltestdata.json#275: href: got "javascript:alert(\" \u{01} β \")", want "javascript:alert(\" %01 %CE%B2 \")"; pathname: got "alert(\" \u{01} β \")", want "alert(\" %01 %CE%B2 \")"
-urltestdata.json#276: href: got "http:////////user:@google.com:99?foo", want "http://user@google.com:99/?foo"; origin: got "http://", want "http://google.com:99"; username: got "", want "user"; host: got "", want "google.com:99"; hostname: got "", want "google.com"; port: got "", want "99"; pathname: got "//////user:@google.com:99", want "/"
 urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
 urltestdata.json#281: expected failure but parsed: http://[::]/
 urltestdata.json#283: expected parse, got failure (error: invalid-host)

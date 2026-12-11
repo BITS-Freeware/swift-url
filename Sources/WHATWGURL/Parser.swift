@@ -87,6 +87,8 @@ enum ParserState: Sendable {
     case hostPortStart
     case hostPort
     case path
+    case specialAuthoritySlashes
+    case specialAuthorityIgnoreSlashes
     case file
     case fileSlash
     case fileHost
@@ -313,6 +315,10 @@ enum Parser {
                 }
 
             case .specialRelativeOrAuthority:
+                // Special relative or authority state (URL Standard). For a
+                // special scheme the parser is lenient about slashes: "//" (or
+                // a single "/" or "\", which the ignore-slashes states collapse)
+                // starts the authority. File URLs branch to the file states.
                 if url.isFile {
                     if ch == "/" || ch == "\\" {
                         state = .fileSlash
@@ -321,22 +327,59 @@ enum Parser {
                         state = .file
                     }
                 } else if ch == "/" && pointer + 1 < chars.count && chars[pointer + 1] == "/" {
+                    // "//" seen: consume both, collapse extra slashes, then
+                    // authority.
                     pointer += 1
                     url.hasHost = true
-                    state = .authority
+                    state = .specialAuthorityIgnoreSlashes
                     advance()
-                } else if ch == "/" {
+                } else if ch == "/" || ch == "\\" {
+                    // A single "/" or "\": collapse it through the
+                    // ignore-slashes state (special-scheme-missing-following-
+                    // solidus is a validation error, not a failure).
                     url.hasHost = true
-                    state = .authority
-                    advance()
-                } else if ch == "\\" {
-                    url.hasHost = true
-                    state = .authority
-                    advance()
+                    state = .specialAuthorityIgnoreSlashes
                 } else {
+                    // No slash at all: the authority starts here.
                     url.hasHost = true
                     state = .authority
                     continue
+                }
+
+            case .specialAuthoritySlashes:
+                // Special authority slashes state (URL Standard). If c is "/"
+                // and the remaining input starts with "/", go to special
+                // authority ignore slashes state and increase pointer by 1.
+                // Otherwise, special-scheme-missing-following-solidus
+                // validation error: go to special authority ignore slashes
+                // state and decrease pointer by 1 (re-read c).
+                if ch == "/" && pointer + 1 < chars.count && chars[pointer + 1] == "/" {
+                    pointer += 1
+                    state = .specialAuthorityIgnoreSlashes
+                    advance()
+                } else {
+                    state = .specialAuthorityIgnoreSlashes
+                }
+
+            case .specialAuthorityIgnoreSlashes:
+                // Special authority ignore slashes state (URL Standard). If c
+                // is neither "/" nor "\", go to authority state and decrease
+                // pointer by 1 (re-read c). Otherwise, special-scheme-missing-
+                // following-solidus validation error: stay and consume the
+                // slash.
+                if ch == nil {
+                    // EOF: go to authority state (which will parse the empty
+                    // host buffer and fail for special schemes).
+                    state = .authority
+                    url.hasHost = true
+                    continue
+                }
+                if let ch, ch != "/" && ch != "\\" {
+                    state = .authority
+                    url.hasHost = true
+                } else {
+                    // Consume the slash/backslash; stay in this state.
+                    advance()
                 }
 
             case .authority:
