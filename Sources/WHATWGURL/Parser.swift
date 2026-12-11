@@ -440,6 +440,11 @@ enum Parser {
 
             case .authority:
                 if ch == "#" {
+                    // A special URL with an empty host buffer is a
+                    // host-missing failure (http://#).
+                    if buffer.isEmpty && url.isSpecial {
+                        return (nil, "empty-host")
+                    }
                     if !buffer.isEmpty {
                         if let err = parseHost(buffer, into: &url) {
                             return (nil, err)
@@ -460,6 +465,12 @@ enum Parser {
                     state = .host
                     advance()
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
+                    // The host state's EOF/terminator handling: a special
+                    // URL with an empty host buffer is a host-missing
+                    // failure (this covers http://? and http://#).
+                    if buffer.isEmpty && url.isSpecial {
+                        return (nil, "empty-host")
+                    }
                     if !buffer.isEmpty {
                         // Split on last ":" to separate host from port.
                         if let colonIdx = buffer.lastIndex(of: ":") {
