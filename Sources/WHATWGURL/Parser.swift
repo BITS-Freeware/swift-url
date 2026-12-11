@@ -700,6 +700,10 @@ enum Parser {
                 } else {
                     if let b = baseParsed, b.isFile {
                         url.host = b.host
+                        // An absolute path (the input started with "/") does
+                        // not inherit the base's path; reset it so the path
+                        // state rebuilds from the root.
+                        url.path = []
                         // Drive-letter quirk: if the rest of the input does
                         // not start with a Windows drive letter and the
                         // base's path[0] is a normalized Windows drive
@@ -711,9 +715,11 @@ enum Parser {
                             url.path.append(first)
                         }
                     }
-                    // Other code point -> path state, re-reading c.
+                    // Other code point -> path state, re-reading c. The
+                    // file state already advanced past the leading "/", so
+                    // c is the code point after it; do not decrement (this
+                    // codebase has no loop auto-increment).
                     state = .path
-                    if pointer > 0 { pointer -= 1 }
                 }
 
             case .fileHost:
