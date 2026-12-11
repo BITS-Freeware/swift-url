@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M6 (Performance) — benchmark landed; M6's Done-when is met
-- **Last done:** Benchmark executable (urltestdata 915x1000 + generated 100k URLs), docs/PERF.md records the numbers, check.sh runs it in full mode (--quick skips). Pushed 53a191c. ~262k URLs/s on the conformance corpus.
+- **Current milestone:** M7 (Documentation and 0.1.0) — done; all milestones M0–M7 complete
+- **Last done:** README API guide (examples verified by READMEExampleTests), CHANGELOG.md, and tag v0.1.0 pushed on CI-green commit 44f075c. M4 setters at 281/284 (3 pathname cases listed).
 - **Blocked on:** nothing.
-- **Next step:** M7 (README API guide with test-verified examples, CHANGELOG.md, tag v0.1.0 on a CI-green commit; then list "Move to BITS-Freeware" under Needs the Maintainer).
+- **Next step:** none — the roadmap is complete. Move to BITS-Freeware is listed under Needs the Maintainer.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -21,10 +21,12 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Needs the Maintainer
 
-- Nothing yet.
+- Move to BITS-Freeware (the roadmap's final step, now that v0.1.0 is tagged).
 
 ## Log
 
+- 2026-12-11: M7 done — README API guide (test-verified), CHANGELOG, tag v0.1.0 on CI-green 44f075c. All milestones M0–M7 complete.
+- 2026-12-11: M6 done — Benchmark + docs/PERF.md + check.sh full mode; pushed 53a191c.
 - 2026-12-11: M4 setters state-override form; setters_tests 242/284 (42 listed), 0 unexpected.
 - 2026-12-11: IdnaTestV2 harness, 2328 applicable lines pass; pushed 6f8acbe.
 - 2026-12-11: urltestdata 915/915 (empty expected-failures); empty-authority slash runs + file root-path seed; pushed 4c56806.
