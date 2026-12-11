@@ -982,8 +982,10 @@ enum Parser {
                 }
 
             case .path:
-                if let ch, ch == "/" || ch == "\\" {
+                if let ch, ch == "/" || (url.isSpecial && ch == "\\") {
                     // Flush buffer (even if empty) to end the current segment.
+                    // A backslash only separates path segments for special
+                    // URLs; for non-special URLs it is an ordinary character.
                     flushPathSegment(c: ch)
                     advance()
                 } else if ch == "?" {

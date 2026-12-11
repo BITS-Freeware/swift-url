@@ -77,12 +77,7 @@ urltestdata.json#798: expected parse, got failure (error: invalid-host)
 urltestdata.json#800: expected failure but parsed: http://foo.0x
 urltestdata.json#821: expected parse, got failure (error: invalid-host)
 urltestdata.json#824: expected parse, got failure (error: invalid-host)
-urltestdata.json#900: href: got "non-special://path", want "non-special:/\\path"; pathname: got "//path", want "/\\path"
 urltestdata.json#901: expected failure but parsed: non-special:/a
-urltestdata.json#902: href: got "non-special:/a/b", want "non-special://host/a\\b"; pathname: got "/a/b", want "/a\\b"
-urltestdata.json#903: href: got "foo:/\\a", want "foo://foo/\\a"
-urltestdata.json#904: href: got "foo:/\\/a", want "foo://foo/\\/a"
-urltestdata.json#905: href: got "foo:/\\/a", want "foo://foo/\\\\a"; pathname: got "/\\/a", want "/\\\\a"
 urltestdata.json#644: F2 WPT edge case: file:.//p single-dot with c=/ should leave an empty segment
 urltestdata.json#590: F2 /..// against file base leaves an extra empty segment
 urltestdata.json#645: F2 file:/.//p single-dot with c=/ should leave an empty segment
