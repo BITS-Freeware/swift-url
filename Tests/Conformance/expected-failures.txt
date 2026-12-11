@@ -1,8 +1,6 @@
 # Cases expected to fail, one per line: <suite>#<index>: <reason>
 # Regenerated 2026-12-04 after the M2 basic URL parser landed (commit 82352f4).
 # The list only ever shrinks as M3 (IDNA ToASCII) and later milestones land.
-setters_tests.json#host#45: M4 setters in progress
 setters_tests.json#pathname#8: M4 setters in progress
 setters_tests.json#pathname#25: M4 setters in progress
 setters_tests.json#pathname#27: M4 setters in progress
-setters_tests.json#host#43: M4 setters in progress

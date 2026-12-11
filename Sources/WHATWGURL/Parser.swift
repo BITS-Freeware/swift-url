@@ -791,15 +791,18 @@ enum Parser {
                     advance()
                 } else if let ch {
                     if ch == "[" { insideBrackets = true }
-                    if ch == "]" { insideBrackets = false }
                     // The spec's host state appends c without a forbidden
                     // check; the forbidden-host rejection happens in host
                     // parsing, which only rejects code points outside an
                     // IPv6 literal. Track forbidden code points here so the
                     // "@" branch can reject them, but only outside brackets.
-                    if !insideBrackets, isForbiddenHostCodePoint(ch) {
+                    // The "]" is checked before it clears insideBrackets so
+                    // the closing bracket of an IPv6 literal is not marked
+                    // forbidden (WPT host#43 "[::1]").
+                    if ch != "]", !insideBrackets, isForbiddenHostCodePoint(ch) {
                         bufferHasForbiddenHost = true
                     }
+                    if ch == "]" { insideBrackets = false }
                     buffer.append(ch)
                     advance()
                 } else {
@@ -1020,6 +1023,15 @@ enum Parser {
                     if !buffer.isEmpty {
                         let p = Int(buffer)!
                         if p > 65535 {
+                            // Port out of range. The host setter's value has
+                            // already set the host, so the URL keeps the host
+                            // with its existing port (WPT host#45). The port
+                            // setter with an out-of-range value fails and
+                            // leaves the URL unchanged.
+                            if stateOverride == .host {
+                                if isInPlace { url0 = url }
+                                return nil
+                            }
                             return "port-out-of-range"
                         }
                         // A port equal to the scheme's default port is null
