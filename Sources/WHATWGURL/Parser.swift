@@ -981,7 +981,8 @@ enum Parser {
                     // The spec's terminator branch: EOF, /, ?, #, a special
                     // URL's \, or any code point when a state override is
                     // given (the port setter's value ends at its first
-                    // non-digit).
+                    // non-digit; the host setter's value reaches the port
+                    // state and ends the same way).
                     if !buffer.isEmpty {
                         let p = Int(buffer)!
                         if p > 65535 {
@@ -998,15 +999,18 @@ enum Parser {
                         buffer = ""
                         if stateOverride != nil {
                             // The port setter: done, the rest of the value is
-                            // not consumed (WPT port#6-12).
+                            // not consumed (WPT port#6-12, host#16/41/42/45).
                             if isInPlace { url0 = url }
                             return nil
                         }
                     } else if stateOverride != nil {
-                        // Empty buffer with a state override: failure (the
-                        // spec's "If state override is given, then return
-                        // failure").
-                        return "invalid-port"
+                        // Empty buffer with a state override: the host
+                        // setter's value has already set the host, so the
+                        // URL is kept with its existing port (WPT
+                        // host#16/41/42/45). The port setter with an empty
+                        // value is handled by the setter itself.
+                        if isInPlace { url0 = url }
+                        return nil
                     }
                     if ch == "@" {
                         // Re-process as authority.
