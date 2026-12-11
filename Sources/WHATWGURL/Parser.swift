@@ -690,6 +690,15 @@ enum Parser {
                     continue
                 }
                 if ch == ":" && !insideBrackets {
+                    // Per the spec: an empty buffer here is a host-missing
+                    // failure; the hostname override also forbids a port.
+                    if buffer.isEmpty {
+                        return "empty-host"
+                    }
+                    if stateOverride == .hostname {
+                        // The hostname setter forbids a port: ":" is a failure.
+                        return "invalid-host"
+                    }
                     if buffer.hasPrefix("[") {
                         // IPv6.
                         let inner = String(buffer.dropFirst().dropLast())
@@ -820,6 +829,11 @@ enum Parser {
                     continue
                 }
                 if ch == ":" && !insideBrackets {
+                    // Per the spec: an empty buffer here is a host-missing
+                    // failure; the hostname override also forbids a port.
+                    if buffer.isEmpty {
+                        return "empty-host"
+                    }
                     if stateOverride == .hostname {
                         // The hostname setter forbids a port: ":" is a failure.
                         return "invalid-host"
@@ -948,15 +962,38 @@ enum Parser {
                     buffer.append(ch)
                     advance()
                 } else if ch == "@" || ch == "/" || ch == "\\"
-                    || ch == "?" || ch == "#" || ch == nil {
+                    || ch == "?" || ch == "#" || ch == nil
+                    || stateOverride != nil {
+                    // The spec's terminator branch: EOF, /, ?, #, a special
+                    // URL's \, or any code point when a state override is
+                    // given (the port setter's value ends at its first
+                    // non-digit).
                     if !buffer.isEmpty {
                         let p = Int(buffer)!
                         if p > 65535 {
                             return "port-out-of-range"
                         }
-                        url.port = p
+                        // A port equal to the scheme's default port is null
+                        // (the spec's "Set url's port to null if port is
+                        // url's scheme's default port").
+                        if let def = Parser.defaultPort(for: url.scheme), p == def {
+                            url.port = nil
+                        } else {
+                            url.port = p
+                        }
+                        buffer = ""
+                        if stateOverride != nil {
+                            // The port setter: done, the rest of the value is
+                            // not consumed (WPT port#6-12).
+                            if isInPlace { url0 = url }
+                            return nil
+                        }
+                    } else if stateOverride != nil {
+                        // Empty buffer with a state override: failure (the
+                        // spec's "If state override is given, then return
+                        // failure").
+                        return "invalid-port"
                     }
-                    buffer = ""
                     if ch == "@" {
                         // Re-process as authority.
                         state = .authority
