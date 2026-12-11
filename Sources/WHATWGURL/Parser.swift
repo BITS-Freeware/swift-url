@@ -58,12 +58,13 @@ enum HostValue: Sendable, Hashable {
 }
 
 
-    /// True when `s` is a Windows drive letter: ASCII alpha + ":"/"|".
-private func isWindowsDriveLetter(_ s: String) -> Bool {
-    guard s.count >= 2 else { return false }
-    let chars = Array(s)
-    return chars[0].isASCIILetter && (chars[1] == ":" || chars[1] == "|")
-}
+    /// True when `s` is a Windows drive letter: exactly two code points,
+    /// the first an ASCII alpha and the second ":" or "|".
+    private func isWindowsDriveLetter(_ s: String) -> Bool {
+        guard s.count == 2 else { return false }
+        let chars = Array(s)
+        return chars[0].isASCIILetter && (chars[1] == ":" || chars[1] == "|")
+    }
 
 private func isNormalizedWindowsDriveLetter(_ s: String) -> Bool {
     guard s.count >= 2 else { return false }
