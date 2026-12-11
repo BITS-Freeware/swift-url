@@ -187,8 +187,13 @@ enum Parser {
         let baseParsed: ParsedURL? = base?.url
 
         // Remove all tab (0x09), LF (0x0A) and CR (0x0D) from the input.
-        var chars = Array(input)
-        chars.removeAll { $0 == "\t" || $0 == "\n" || $0 == "\r" }
+        // The strip must run per Unicode scalar: "\r\n" is one grapheme
+        // cluster in Swift, so a Character-level comparison would keep the
+        // whole cluster and leave a stray CR/LF in the buffer (WPT
+        // protocol#29, host#65).
+        var scalars = Array(input.unicodeScalars)
+        scalars.removeAll { $0 == "\t" || $0 == "\n" || $0 == "\r" }
+        var chars = String(String.UnicodeScalarView(scalars)).map { $0 }
         // Remove the leading and trailing C0 control or space from input.
         // Only for the plain (return) form: the setter form processes the
         // value as given (the spec's basic URL parser only strips tab/LF/CR;
