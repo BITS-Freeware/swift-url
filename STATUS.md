@@ -3,7 +3,7 @@
 - **Current milestone:** M2 (Parser and serializer)
 - **Last done:** R1 special scheme against special base (relative slash, scheme-relative authority, slash collapsing); 784/131, 0 unexpected; expected-failures pruned by 11.
 - **Blocked on:** nothing.
-- **Next step:** work through ROADMAP "How to do M2" in order. `docs/M2-failures.md` lists every failing case by cause; `swift test --filter URLDiagTests` shows current mismatches.
+- **Next step:** F2 (`file:` drive letters, `localhost`, ports, file URLs against a file base; 30 cases in `docs/M2-failures.md`). Diagnosis so far: (a) `file:C|/m/` → path `["C|","m",""]`, the `C|` is NOT normalized to `C:` — the flushPathSegment drive-letter normalization requires `url.path.isEmpty` but the file path state should seed a leading empty segment first; (b) `..`/`/` against a file base with a drive-letter path (`file://x/C:/` → path `["","C:",""]`) over-shortens — the spec's shorten rule ("file, size 1, path[0] normalized drive letter → return") plus the file-state drive-letter quirk need to keep `C:`. Start by making the file path state seed `[""]` and normalizing the first segment's drive letter unconditionally for file URLs.
 
 ## M0 starting pass counts (2026-12-03)
 
