@@ -56,7 +56,6 @@ urltestdata.json#316: expected parse, got failure (error: invalid-host)
 urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
-urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
 urltestdata.json#511: expected parse, got failure (error: invalid-host)
 urltestdata.json#669: href: got "sc:////", want "sc:///"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "////", want "/"
@@ -66,7 +65,6 @@ urltestdata.json#744: href: got "file:////a­b/p", want "file://ab/p"; host: got
 urltestdata.json#745: href: got "file:////a%C2%ADb/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a%C2%ADb/p", want "/p"
 urltestdata.json#746: href: got "file:////loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "file:///usr/bin"; pathname: got "//loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "/usr/bin"
 urltestdata.json#749: href: got "file:////xn--/p", want "file://xn--/p"; host: got "", want "xn--"; hostname: got "", want "xn--"; pathname: got "//xn--/p", want "/p"
-urltestdata.json#759: expected parse, got failure (error: invalid-host)
 urltestdata.json#798: expected parse, got failure (error: invalid-host)
 urltestdata.json#800: expected failure but parsed: http://foo.0x
 urltestdata.json#821: expected parse, got failure (error: invalid-host)

@@ -1178,28 +1178,25 @@ enum Parser {
             if HostCodePoint.containsForbiddenHost(buffer) {
                 return "invalid-host"
             }
-            // A "%" must be followed by two ASCII hex digits; a code point
-            // that is not a URL code point (and not "%") is invalid.
+            // A "%" not followed by two ASCII hex digits, and a code point
+            // that is not a URL code point, are validation errors, not
+            // failures: the spec records them and continues, so the code
+            // points are percent-encoded below rather than rejected.
             let chars = Array(buffer)
             var i = 0
             while i < chars.count {
                 let ch = chars[i]
                 if ch == "%" {
                     // A "%" needs two ASCII hex digits after it; a "%" at the
-                    // very end of the host is left as-is (the WPT accepts
-                    // sc://%/).
-                    if i + 2 >= chars.count {
+                    // very end of the host, or one not followed by two hex
+                    // digits, is left as-is.
+                    if i + 2 >= chars.count ||
+                        !isASCIIHexDigit(chars[i + 1]) || !isASCIIHexDigit(chars[i + 2]) {
                         i += 1
                         continue
                     }
-                    guard isASCIIHexDigit(chars[i + 1]), isASCIIHexDigit(chars[i + 2]) else {
-                        return "invalid-host"
-                    }
                     i += 3
                     continue
-                }
-                if !isURLCodePoint(ch) {
-                    return "invalid-host"
                 }
                 i += 1
             }
