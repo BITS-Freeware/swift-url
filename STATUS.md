@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** H2 relative segment against host-only base; 871/44, 0 unexpected; expected-failures pruned by 4.
+- **Last done:** H2 relative slash with / goes to authority; 876/39, 0 unexpected; expected-failures pruned by 5.
 - **Blocked on:** nothing.
 - **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
