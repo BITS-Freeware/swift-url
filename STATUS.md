@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (Setters and the API) — setters landed; 23 of 284 `setters_tests.json` cases still fail (listed)
-- **Last done:** host/hostname `@` under a setter override fails on the empty host (URL unchanged); setters_tests 261/284, 0 unexpected. Pushed b89fcb4.
+- **Current milestone:** M4 (Setters and the API) — setters landed; 20 of 284 `setters_tests.json` cases still fail (listed)
+- **Last done:** tab/LF/CR strip per Unicode scalar (\r\n is one grapheme cluster); protocol#29, host#65, hostname#45 now pass. setters_tests 264/284, 0 unexpected. Pushed 9cfb695.
 - **Blocked on:** nothing.
-- **Next step:** M4 — fix the remaining 23 setter cases: host#16/41/42/45 (colon/port interplay), host#37/hostname#23 (view-source), host#65/hostname#45 (tab strip), host#69 (empty host + port), pathname serialization cluster, protocol#29, search#8. Then M4's API/conversion tests, then M5.
+- **Next step:** M4 — fix the remaining 20 setter cases: host#16/41/42/45 (colon/port interplay), host#37/hostname#23 (view-source), host#69 (empty host + port), pathname serialization cluster, search#8. Then M4's API/conversion tests, then M5.
 
 ## M0 starting pass counts (2026-12-03)
 
