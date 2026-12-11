@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** R1 special scheme against special base (relative slash, scheme-relative authority, slash collapsing); 784/131, 0 unexpected; expected-failures pruned by 11.
+- **Last done:** F2 partial (file: drive-letter normalization + pointer fix + serializer path); 800/115, 0 unexpected; expected-failures pruned by 17.
 - **Blocked on:** nothing.
-- **Next step:** F2 (`file:` drive letters, `localhost`, ports, file URLs against a file base; 30 cases in `docs/M2-failures.md`). Diagnosis so far: (a) `file:C|/m/` → path `["C|","m",""]`, the `C|` is NOT normalized to `C:` — the flushPathSegment drive-letter normalization requires `url.path.isEmpty` but the file path state should seed a leading empty segment first; (b) `..`/`/` against a file base with a drive-letter path (`file://x/C:/` → path `["","C:",""]`) over-shortens — the spec's shorten rule ("file, size 1, path[0] normalized drive letter → return") plus the file-state drive-letter quirk need to keep `C:`. Start by making the file path state seed `[""]` and normalizing the first segment's drive letter unconditionally for file URLs.
+- **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
 ## M0 starting pass counts (2026-12-03)
 
