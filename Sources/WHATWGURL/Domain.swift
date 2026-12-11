@@ -42,10 +42,11 @@ public enum DomainToASCII {
     /// - Returns: The ASCII domain, or `nil` on failure (forbidden code
     ///   point, or a non-ASCII domain before M3).
     public static func toASCII(_ input: String, isBasicURL: Bool) -> String? {
-        // Step 1: strip and remove leading and trailing C0 control or space.
+        // The URL parser already strips leading/trailing C0 controls from the
+        // input, so this algorithm does not re-strip them: a C0 control that
+        // survives (e.g. a NUL from a percent-decoded host) is a forbidden
+        // domain code point and fails below.
         var domain = input
-        while let f = domain.first, isC0ControlOrSpace(f) { domain.removeFirst() }
-        while let l = domain.last, isC0ControlOrSpace(l) { domain.removeLast() }
 
         // Step 2: a forbidden domain code point is a failure.
         if domain.contains(where: HostCodePoint.isForbiddenDomain) { return nil }

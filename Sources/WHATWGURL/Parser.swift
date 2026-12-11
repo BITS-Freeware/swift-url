@@ -1099,9 +1099,10 @@ enum Parser {
         }
 
         if url.isSpecial {
-            // Special URLs lowercase the host before any parsing (the URL
-            // Standard's "domain to ASCII" lowercases for special URLs).
-            let host = buffer.lowercased()
+            // The spec percent-decodes the host before domain/IPv4 parsing
+            // (a percent-encoded byte is a validation error, not a failure),
+            // then lowercases for special URLs.
+            let host = PercentEncode.decode(buffer).lowercased()
             // Special URLs: try IPv4 first. If it succeeds, use it.
             if let ipv4 = IPv4.parse(host) {
                 url.host = .ipv4(ipv4)

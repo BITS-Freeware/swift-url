@@ -31,7 +31,6 @@ toascii.json#49: got nil, want "www.xn--looout-5bb.net"
 toascii.json#50: got nil, want "xn--1qeaa.lookout.net"
 toascii.json#51: got nil, want "www.lookout.xn--l1adi"
 toascii.json#53: got nil, want "www.xn--lookoutnet-406e"
-toascii.json#57: got "lookout.net", want failure
 toascii.json#59: got nil, want "lookout.net"
 toascii.json#60: got nil, want "lookout.net"
 toascii.json#61: got nil, want "lookout.net"
@@ -56,8 +55,6 @@ urltestdata.json#308: expected parse, got failure (error: invalid-host)
 urltestdata.json#315: expected parse, got failure (error: invalid-host)
 urltestdata.json#316: expected parse, got failure (error: invalid-host)
 urltestdata.json#317: expected parse, got failure (error: invalid-host)
-urltestdata.json#321: expected parse, got failure (error: invalid-host)
-urltestdata.json#322: expected parse, got failure (error: invalid-host)
 urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
@@ -106,7 +103,6 @@ urltestdata.json#759: expected parse, got failure (error: invalid-host)
 urltestdata.json#761: href: got "foo:/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "foo://host/%20!%22$%&\'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~"; pathname: got "/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "/%20!%22$%&\'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~"
 urltestdata.json#798: expected parse, got failure (error: invalid-host)
 urltestdata.json#800: expected failure but parsed: http://foo.0x
-urltestdata.json#803: expected failure but parsed: https://y
 urltestdata.json#821: expected parse, got failure (error: invalid-host)
 urltestdata.json#824: expected parse, got failure (error: invalid-host)
 urltestdata.json#900: href: got "non-special://path", want "non-special:/\\path"; pathname: got "//path", want "/\\path"
