@@ -35,15 +35,12 @@ struct ParsedURL: Sendable, Hashable {
     /// decide whether to emit `//` (host non-null) or not (host missing).
     var hasHost: Bool = false
 
-    /// "Shorten" the path (URL Standard): remove the last item, and if the
-    /// path is still non-empty and its last item is the empty string, remove
-    /// that too. Used by the relative state to drop the base's last segment.
+    /// "Shorten" the path (URL Standard): remove the last item, if any. Used
+    /// by the relative state to drop the base's last segment and by `..`
+    /// segments.
     mutating func shortenPath() {
         guard !path.isEmpty else { return }
         path.removeLast()
-        if !path.isEmpty, path.last == "" {
-            path.removeLast()
-        }
     }
 }
 
@@ -161,24 +158,49 @@ enum Parser {
             return (nil, "empty-input")
         }
 
-        func flushPathSegment() {
-            // For non-special URLs (opaque paths), the buffer is copied verbatim —
-            // opaque paths are not percent-encoded per the URL Standard. For special
-            // URLs, encode with the path percent-encode set.
-            // Percent-decode before checking "."/".." (the standard compares
-            // decoded segments; "%2e" is a "." segment).
+        func flushPathSegment(c: Character?) {
+            // Path state segment flush, per the URL Standard. `c` is the code
+            // point that ended the segment (nil at EOF). The buffer holds the
+            // segment text; the standard compares the percent-DECODED buffer
+            // against "." and "..".
+            //
+            // For special URLs the segment is percent-encoded with the path
+            // set; for non-special (opaque) paths it is copied verbatim.
             let raw = buffer
             let decoded = PercentEncode.decode(raw)
             buffer = ""
-            if decoded == "." { return }
-            if decoded == ".." {
-                if !url.path.isEmpty && url.path.last != "" {
-                    url.path.removeLast()
-                }
+            let isSlash = c == "/" || (url.isSpecial && c == "\\")
+            if decoded == "." {
+                // A single-dot segment: dropped, but if c is not a slash it
+                // still ends the segment, so append the empty string.
+                if !isSlash { url.path.append("") }
                 return
             }
-            let seg = url.isSpecial ? PercentEncode.encode(raw, using: .path) : raw
-            url.path.append(seg)
+            if decoded == ".." {
+                // A double-dot segment: shorten the path. If c is not a
+                // slash, append the empty string (so /usr/.. gives /).
+                shortenPath()
+                if !isSlash { url.path.append("") }
+                return
+            }
+            // A normal segment. For a file URL with an empty path, a Windows
+            // drive letter in the buffer is normalized (second code point
+            // becomes ":").
+            var seg = raw
+            if url.isFile, url.path.isEmpty, isWindowsDriveLetter(raw) {
+                seg = String(raw.prefix(1)) + ":" + String(raw.dropFirst(2))
+            }
+            url.path.append(url.isSpecial ? PercentEncode.encode(seg, using: .path) : seg)
+        }
+
+        /// Shorten url's path (URL Standard): remove the last item, if any.
+        /// Used by the relative state and by `..` segments. The first item is
+        /// the root: for a special URL or one with a host it is the leading
+        /// empty segment, and for a hostless path it is the `""` the `/.`
+        /// rule depends on — so it is never removed.
+        func shortenPath() {
+            guard url.path.count > 1 else { return }
+            url.path.removeLast()
         }
 
         // Host parsing (URL Standard) for the file host state. Sets the
@@ -708,15 +730,15 @@ enum Parser {
             case .path:
                 if let ch, ch == "/" || ch == "\\" {
                     // Flush buffer (even if empty) to end the current segment.
-                    flushPathSegment()
+                    flushPathSegment(c: ch)
                     advance()
                 } else if ch == "?" {
-                    flushPathSegment()
+                    flushPathSegment(c: ch)
                     url.query = ""
                     state = .query
                     advance()
                 } else if ch == "#" {
-                    flushPathSegment()
+                    flushPathSegment(c: ch)
                     url.fragment = ""
                     state = .fragment
                     advance()
@@ -725,7 +747,7 @@ enum Parser {
                     advance()
                 } else {
                     // EOF: flush buffer.
-                    flushPathSegment()
+                    flushPathSegment(c: nil)
                     break parseLoop
                 }
 
