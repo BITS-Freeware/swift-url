@@ -48,10 +48,8 @@ toascii.json#79: got nil, want "xn--15b8c.com"
 toascii.json#80: got nil, want "xn--zca.com"
 toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
-urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http://x/hello"; origin: got "http://example.org", want "http://x"; host: got "example.org", want "x"; hostname: got "example.org", want "x"; pathname: got "/foo/bar//x/hello", want "/hello"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#63: href: got "http://foo/foo/bar//bar", want "http://foo/bar"; pathname: got "/foo/bar//bar", want "/bar"
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
 urltestdata.json#78: href: got "http://example.com/foo/bar//", want "http://example.org/example.com/"; origin: got "http://example.com", want "http://example.org"; host: got "example.com", want "example.org"; hostname: got "example.com", want "example.org"; pathname: got "/foo/bar//", want "/example.com/"
 urltestdata.json#79: expected parse, got failure (error: empty-host)
@@ -66,7 +64,6 @@ urltestdata.json#135: href: got "file://///w|/m", want "file:///w:/m"; pathname:
 urltestdata.json#136: href: got "file://C|/m/", want "file:///C:/m/"; pathname: got "C|/m/", want "/C:/m/"
 urltestdata.json#137: href: got "file://C||/m/", want "file:///C||/m/"; pathname: got "C||/m/", want "/C||/m/"
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
-urltestdata.json#265: href: got "http://www.example2.com/test", want "http://www.example2.com/"; pathname: got "/test", want "/"
 urltestdata.json#266: expected failure — file: with non-slash path: href/pathname mismatch
 urltestdata.json#268: expected failure — file: with non-slash path: href/pathname mismatch
 urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
@@ -180,7 +177,6 @@ urltestdata.json#884: expected parse, got failure (error: invalid-host)
 urltestdata.json#885: href: got "http://example.org///test", want "http://test/"; host: got "example.org", want "test"; hostname: got "example.org", want "test"; pathname: got "///test", want "/"
 urltestdata.json#886: href: got "http://example.org/////////test", want "http://test/"; host: got "example.org", want "test"; hostname: got "example.org", want "test"; pathname: got "/////////test", want "/"
 urltestdata.json#887: href: got "http://example.org///example.org/path", want "http://example.org/path"; pathname: got "///example.org/path", want "/path"
-urltestdata.json#888: href: got "http://example.org///example.org/path", want "http://example.org/path"; pathname: got "///example.org/path", want "/path"
 urltestdata.json#892: href: got "http://example.org///////example.org/path", want "http://example.org/path"; pathname: got "///////example.org/path", want "/path"
 urltestdata.json#900: href: got "non-special://path", want "non-special:/\\path"; pathname: got "//path", want "/\\path"
 urltestdata.json#901: expected failure but parsed: non-special:/a

@@ -773,8 +773,11 @@ enum Parser {
                 if url.isSpecial && (c() == "/" || c() == "\\") {
                     url.path = []
                     if pointer + 1 < chars.count && (chars[pointer + 1] == "/" || chars[pointer + 1] == "\\") {
+                        // "//" or "\\": scheme-relative authority. Consume
+                        // both slashes, then go to the authority state.
                         state = .authority
                         buffer = ""
+                        pointer += 1
                         advance()
                     } else {
                         state = .path
