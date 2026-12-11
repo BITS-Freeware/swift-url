@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** P2 path state percent-encodes each code point; 885/30, 0 unexpected; expected-failures pruned by 1.
+- **Last done:** A1 passwordTokenSeen persists across @ signs; 888/27, 0 unexpected; expected-failures pruned by 3.
 - **Blocked on:** nothing.
 - **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
