@@ -12,3 +12,21 @@ final class PunycodeTests: XCTestCase {
         XCTAssertEqual(Punycode.encode("a"), "a-")
     }
 }
+
+extension PunycodeTests {
+    func testDecodeRoundTrip() {
+        // Cross-checked against Python's punycode decoder.
+        XCTAssertEqual(PunycodeDecode.decode("9ca"), "é")
+        XCTAssertEqual(PunycodeDecode.decode("zca"), "ß")
+        XCTAssertEqual(PunycodeDecode.decode("6qq79v"), "你好")
+        XCTAssertEqual(PunycodeDecode.decode("n3h"), "☃")
+        XCTAssertEqual(PunycodeDecode.decode("fa-hia"), "faß")
+        XCTAssertEqual(PunycodeDecode.decode("mgba3gch31f060k"), "نامه\u{200C}ای")
+        // Valid multi-code-point decodes.
+        XCTAssertEqual(PunycodeDecode.decode("8i7caa"), "ｗｗｗ")
+        // Invalid: a non-digit character in the extended section.
+        XCTAssertNil(PunycodeDecode.decode("a!"))
+        // Invalid: non-ASCII in the basic section.
+        XCTAssertNil(PunycodeDecode.decode("é-abc"))
+    }
+}

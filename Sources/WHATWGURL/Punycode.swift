@@ -5,6 +5,8 @@
 // pseudocode (sections 3.1–3.4 and 6.3), cross-checked against the vendored
 // toascii.json oracle.
 
+import Foundation
+
 /// Punycode, per RFC 3492.
 public enum Punycode {
     private static let digits: [Unicode.Scalar] = Array("abcdefghijklmnopqrstuvwxyz0123456789".unicodeScalars)
@@ -38,35 +40,45 @@ public enum Punycode {
         let extended = extendedSet.sorted()
 
         // 3.2 Insertion unsort coding: one delta per extended code point.
-        var deltas: [UInt64] = []
-        var oldchar = initialN
+        // Deltas are signed: `index - oldindex` can be negative when a later
+        // extended code point's first occurrence sorts before the previous
+        // code point's last occurrence.
+        var deltas: [Int64] = []
+        var oldchar: UInt32 = UInt32(initialN)
         var oldindex = -1
         for char in extended {
             // curlen = how many code points of the input are below `char`.
             let curlen = scalars.filter { $0.value < char }.count
-            var delta = UInt64(curlen + 1) &* (UInt64(char) &- oldchar)
-            let index = -1
+            var delta = Int64(curlen + 1) &* Int64(char &- oldchar)
+            var index = -1
             var pos = -1
             while true {
-                let found = selectiveFind(scalars, char: UInt32(char), index: index, pos: pos)
+                let found = selectiveFind(scalars, char: char, index: index, pos: pos)
                 if found.0 == -1 { break }
-                delta &+= UInt64(found.0 - oldindex)
+                delta &+= Int64(found.0 - oldindex)
                 deltas.append(delta &- 1)
                 oldindex = found.0
                 delta = 0
+                index = found.0
                 pos = found.1
             }
-            oldchar = UInt64(char)
+            oldchar = char
         }
 
         // 3.3/3.4 Bias adaptation and generalized variable-length integers.
+        // The generalized integer and bias adaptation use unsigned arithmetic
+        // (RFC 3492 section 6.1: "delta" here is always non-negative after
+        // the insertion sort, because each delta is the gap to the next
+        // code point plus the number of insertions).
         var bias = initialBias
         var out: [Unicode.Scalar] = []
         out.append(contentsOf: baseScalars)
         if !baseScalars.isEmpty {
             out.append("-")
         }
-        for (i, delta) in deltas.enumerated() {
+        for (i, signedDelta) in deltas.enumerated() {
+            guard signedDelta >= 0 else { return nil }
+            let delta = UInt64(signedDelta)
             // generate_generalized_integer(delta, bias)
             var n = delta
             var j: UInt64 = 0
@@ -76,7 +88,9 @@ public enum Punycode {
                     out.append(digit(n))
                     break
                 }
-                out.append(digit(t &+ (n &- t) % (base &- t)))
+                let digitValue = t &+ (n &- t) % (base &- t)
+                guard digitValue < base else { return nil }
+                out.append(digit(digitValue))
                 n = (n &- t) / (base &- t)
                 j &+= 1
                 if j > 1_000_000 { return nil }

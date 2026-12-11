@@ -48,29 +48,60 @@ public enum DomainToASCII {
         // domain code point and fails below.
         var domain = input
 
-        // Step 2: a forbidden domain code point is a failure.
-        if domain.contains(where: HostCodePoint.isForbiddenDomain) { return nil }
+        // Step 2: apply UTS #46 mapping (IDNA). The URL Standard uses
+        // Transitional_Processing=false, so deviation code points are kept
+        // as-is (e.g. ß stays ß, not ss).
+        guard let mapped = IDNAMapping.map(domain) else { return nil }
+        domain = mapped
 
-        // Step 3: remove a trailing U+002E (.).
-        if domain.hasSuffix(".") { domain.removeLast() }
+        // Step 3: normalize to NFC (UTS #46 ToASCII step 2). Foundation's
+        // precomposedStringWithCanonicalMapping does canonical composition
+        // and ordering; it is available on both macOS and Linux.
+        domain = domain.precomposedStringWithCanonicalMapping
 
-        // Step 4: a non-ASCII domain needs IDNA (M3).
-        if domain.unicodeScalars.contains(where: { $0.value > 0x7E }) { return nil }
+        // Step 4: an empty mapped domain is a failure (the URL Standard's
+        // domain parser returns failure when the result is the empty string).
+        if domain.isEmpty { return nil }
 
-        // Step 5: for special URLs, a domain ending in a digit or dot is a
-        // failure. A trailing hyphen (as in the empty punycode label "xn--")
-        // is kept: the WPT accepts file://xn--/ and https://xn--/.
-        if isBasicURL {
-            if let last = domain.last {
-                if let a = last.asciiValue {
-                    if (a >= 0x30 && a <= 0x39) || a == 0x2E {
-                        return nil
-                    }
+        // Step 5: for each label, if it is non-ASCII, punycode-encode it.
+        // An `xn--` label in a NON-ASCII domain must decode to valid code
+        // points (the URL Standard sets IgnoreInvalidPunycode=false, and
+        // UTS #46 ToASCII only runs for non-ASCII domains). For an ASCII
+        // domain the domain parser lowercases without validation, so xn--
+        // labels pass through untouched.
+        let inputIsASCII = input.unicodeScalars.allSatisfy { $0.value <= 0x7E }
+        var labels: [String] = []
+        for label in domain.split(separator: ".", omittingEmptySubsequences: false) {
+            let s = String(label)
+            if s.unicodeScalars.contains(where: { $0.value > 0x7E }) {
+                // A non-ASCII label that looks like punycode is invalid.
+                if s.lowercased().hasPrefix("xn--") { return nil }
+                // Non-ASCII label: punycode-encode.
+                guard let encoded = Punycode.encode(s) else { return nil }
+                labels.append("xn--" + encoded)
+            } else if !inputIsASCII && s.lowercased().hasPrefix("xn--") {
+                // ASCII punycode label in a non-ASCII domain: decode and
+                // validate.
+                let body = String(s.dropFirst(4))
+                guard let decoded = PunycodeDecode.decode(body) else { return nil }
+                // The decoded code points must be valid (not disallowed).
+                for scalar in decoded.unicodeScalars {
+                    guard IDNAMapping.mapScalar(scalar.value) != nil else { return nil }
                 }
+                labels.append(s)
+            } else {
+                labels.append(s)
             }
         }
+        domain = labels.joined(separator: ".")
 
-        // Step 6: return the (ASCII) domain.
+        // Step 6: the result must not contain a forbidden domain code point
+        // (the URL Standard checks the mapped result, not the input).
+        if domain.contains(where: HostCodePoint.isForbiddenDomain) { return nil }
+
+        // Step 7: return the ASCII domain. The URL Standard's domain parser
+        // has no digit/dot check; the "ends in a number" check is in the host
+        // parser (which then tries IPv4 parsing), not here.
         return domain
     }
 

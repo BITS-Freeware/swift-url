@@ -251,13 +251,20 @@ enum Parser {
 
         // Host parsing (URL Standard) for the file host state. Sets the
         // URL's host from `buffer`; "localhost" and the empty buffer both
-        // map to the empty host. Returns a validation error, if any.
+        // map to the empty host. The match happens after host parsing, so
+        // an IDNA-mapped "localhost" (e.g. from mathematical-bold letters)
+        // also maps to the empty host. Returns a validation error, if any.
         func setFileHost(_ buffer: String) -> String? {
-            if buffer.isEmpty || buffer.lowercased() == "localhost" {
+            if buffer.isEmpty {
                 url.host = .empty
                 return nil
             }
-            return parseHost(buffer, into: &url)
+            let error = parseHost(buffer, into: &url)
+            if error == nil, case let .domain(domain) = url.host,
+               domain.lowercased() == "localhost" {
+                url.host = .empty
+            }
+            return error
         }
 
         parseLoop: while true {
@@ -1155,21 +1162,23 @@ enum Parser {
             // (a percent-encoded byte is a validation error, not a failure),
             // then lowercases for special URLs.
             let host = PercentEncode.decode(buffer).lowercased()
-            // Special URLs: try IPv4 first. If it succeeds, use it.
-            if let ipv4 = IPv4.parse(host) {
+            // The domain parser (beStrict=false): ASCII domains pass through
+            // (lowercased, with the forbidden-domain-code-point and empty
+            // checks); non-ASCII domains run UTS #46 ToASCII.
+            guard let asciiDomain = DomainToASCII.toASCII(host, isBasicURL: true) else {
+                return "invalid-host"
+            }
+            // If the domain ends in a number, try IPv4 parsing; else the
+            // domain is the host.
+            if endsInANumber(asciiDomain) {
+                guard let ipv4 = IPv4.parse(asciiDomain) else {
+                    return "invalid-host"
+                }
                 url.host = .ipv4(ipv4)
                 return nil
             }
-            // IPv4 failed. If it's a domain, domain-to-ASCII. Else failure.
-            if isDomain(host) {
-                let domain = DomainToASCII.toASCII(host, isBasicURL: true)
-                if let domain {
-                    url.host = .domain(domain)
-                    return nil
-                }
-                return "invalid-host"
-            }
-            return "invalid-host"
+            url.host = .domain(asciiDomain)
+            return nil
         } else {
             // Non-special: the opaque-host parser. It checks forbidden host
             // code points, then percent-encodes with the C0 control set (which
@@ -1223,20 +1232,32 @@ enum Parser {
         return (a >= 0x30 && a <= 0x39) || (a >= 0x61 && a <= 0x66) || (a >= 0x41 && a <= 0x46)
     }
 
-    /// True when `buffer` is a domain (not a pure numeric IPv4 form).
-    /// A string is a domain if it contains at least one dot-separated part
-    /// that is not a valid number (per the IPv4 number parser).
-    private static func isDomain(_ buffer: String) -> Bool {
-        var parts = strictlySplit(buffer, on: ".")
+    /// The "ends in a number" checker, per the URL Standard: split on ".",
+    /// drop a trailing empty item, and return true when the last item is
+    /// non-empty and either contains only ASCII digits or is "0x"/"0X"
+    /// followed by zero or more ASCII hex digits.
+    private static func endsInANumber(_ input: String) -> Bool {
+        guard !input.isEmpty else { return false }
+        var parts = strictlySplit(input, on: ".")
         if parts.last == "" && parts.count > 1 {
             parts.removeLast()
         }
-        for part in parts {
-            if IPv4.parseNumber(part) == nil {
-                return true
-            }
+        guard let last = parts.last, !last.isEmpty else { return false }
+        // Only-ASCII-digits branch.
+        if last.unicodeScalars.allSatisfy({ $0.value >= 0x30 && $0.value <= 0x39 }) {
+            return true
         }
-        return false
+        // "0x"/"0X" followed by zero or more ASCII hex digits.
+        let scalars = Array(last.unicodeScalars)
+        guard scalars.count >= 2, scalars[0].value == 0x30,
+              scalars[1].value == 0x78 || scalars[1].value == 0x58 else {
+            return false
+        }
+        return scalars.dropFirst(2).allSatisfy { cp in
+            (cp.value >= 0x30 && cp.value <= 0x39) ||
+            (cp.value >= 0x61 && cp.value <= 0x66) ||
+            (cp.value >= 0x41 && cp.value <= 0x46)
+        }
     }
 
     /// Infra's "strictly split": split on the separator, keeping empty parts.
