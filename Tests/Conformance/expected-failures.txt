@@ -87,8 +87,6 @@ urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
 urltestdata.json#511: expected parse, got failure (error: invalid-host)
 urltestdata.json#560: expected parse, got failure (error: invalid-host)
-urltestdata.json#564: expected parse, got failure (error: empty-host)
-urltestdata.json#565: expected parse, got failure (error: empty-host)
 urltestdata.json#657: expected failure but parsed: http://?
 urltestdata.json#658: expected failure but parsed: http://#
 urltestdata.json#662: expected parse, got failure (error: invalid-host)

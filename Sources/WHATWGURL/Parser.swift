@@ -705,9 +705,25 @@ enum Parser {
                     state = .fileHost
                     advance()
                 } else if ch == nil {
-                    // EOF: inherit the base's host, then end.
+                    // EOF: inherit the base's host. If the base's path holds
+                    // a Windows drive letter, the input was just "/" against
+                    // a drive-letter path, so keep that path (the drive
+                    // letter must survive); otherwise reset to the root.
                     if let b = baseParsed, b.isFile {
                         url.host = b.host
+                        if pathHasDriveLetter(b.path) {
+                            // Keep the drive letter and the root, drop the
+                            // segments after it: the input was just "/" and
+                            // the drive letter must survive. A trailing empty
+                            // segment keeps the path's trailing slash.
+                            var kept: [String] = []
+                            for seg in b.path {
+                                kept.append(seg)
+                                if isNormalizedWindowsDriveLetter(seg) { break }
+                            }
+                            kept.append("")
+                            url.path = kept
+                        }
                     }
                     break parseLoop
                 } else {
