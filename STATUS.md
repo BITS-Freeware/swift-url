@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M3 (IDNA) — ToASCII core landed; CheckBidi/CheckJoiners and IdnaTestV2 wiring remain
-- **Last done:** M3 IDNA ToASCII landed: UTS #46 v18.0.0 mapping table (generated from unicode.org), NFC, Punycode encode/decode, domain-parser semantics in the host parser. urltestdata 909/915, toascii 84/87, 0 unexpected. Pushed 515ca55.
+- **Last done:** M3 CheckBidi + CheckJoiners landed; toascii.json 87/87, urltestdata 909/915, 0 unexpected. Pushed 2b5c9f8.
 - **Blocked on:** nothing.
-- **Next step:** toascii.json's last 3 failures (#20, #22, #70) need CheckBidi/CheckJoiners (bidi-class and joining-type tables). Then urltestdata's 6 remaining (file: `..` edges #590/#644/#645, `///` vs non-special base #669-671). Then IdnaTestV2.txt wiring, M4 setters.
+- **Next step:** wire IdnaTestV2.txt (6396 lines) into the harness and run it against ToASCII/ToUnicode; then M4 setters.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -25,6 +25,7 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-11: M3 CheckBidi + CheckJoiners; toascii 87/87, urltestdata 909/915; pushed 2b5c9f8.
 - 2026-12-11: M3 IDNA ToASCII (mapping table, NFC, Punycode, domain parser); urltestdata 909/915, toascii 84/87; expected-failures pruned by 63; pushed 515ca55.
 - 2026-12-11: H1 trailing hyphen kept; 892/915, 0 unexpected; pushed 2658ffc.
 - 2026-12-11: R1 complete (relative slash, scheme-relative authority, slash collapsing); 784/131, 0 unexpected; expected-failures pruned by 11; pushed 1d42b22.
