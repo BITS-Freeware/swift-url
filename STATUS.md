@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (Setters and the API) — setters + Codable + Foundation conversion landed; 3 of 284 `setters_tests.json` cases still fail (listed)
-- **Last done:** WebAddress is Codable (as the serialized href) with foundationURL conversion; APITests covers Codable round trip, serialized-string encoding, invalid-URL decoding, Foundation conversion, Hashable/Sendable. Pushed aa6ab87.
+- **Current milestone:** M5 (Query parameters) — SearchParams type landed; the WPT `urlsearchparams-*`/`urlencoded-parser` harness wiring is the remaining M5 gate
+- **Last done:** `SearchParams` with get/getAll/has/append/set/delete/sort/forEach/count/toString + sync(to:)/apply(to:) to a WebAddress query; sort uses UTF-16 code-unit order; 11 unit tests green. Pushed 724e529. M4 setters at 281/284 (3 pathname cases listed).
 - **Blocked on:** nothing.
-- **Next step:** M4 — the last 3 setter cases (pathname#8/25/27, the non-special `.//` path serialization) need a serializer fix that doesn't break urltestdata; then M5 (query parameters).
+- **Next step:** M5 — wire the vendored `urlsearchparams-*.any.js` and `urlencoded-parser.any.js` into the conformance harness against `SearchParams`; then M6 (benchmark) and M7 (docs + v0.1.0).
 
 ## M0 starting pass counts (2026-12-03)
 
