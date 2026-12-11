@@ -51,7 +51,6 @@ toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
-urltestdata.json#135: href: got "file://///w|/m", want "file:///w:/m"; pathname: got "///w|/m", want "/w:/m"
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
 urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
 urltestdata.json#281: expected failure but parsed: http://[::]/

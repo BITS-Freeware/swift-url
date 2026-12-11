@@ -194,12 +194,14 @@ enum Parser {
                 if !isSlash { url.path.append("") }
                 return
             }
-            // A normal segment. For a file URL with a truly empty path, a
-            // Windows drive letter in the buffer is normalized (second code
-            // point becomes ":"). The path must be empty (not merely hold
-            // the seeded root ""), so `file:///w|m` keeps its `|`.
+            // A normal segment. For a file URL whose path holds only the
+            // root (empty or the seeded ""), a Windows drive letter in the
+            // buffer is normalized (second code point becomes ":"). The
+            // path must hold only the root, so `file:///w|m` keeps its `|`
+            // (the segment is three code points, not a drive letter).
             var seg = raw
-            if url.isFile, url.path.isEmpty, isWindowsDriveLetter(raw) {
+            if url.isFile, url.path.count <= 1, url.path.allSatisfy({ $0.isEmpty }),
+               isWindowsDriveLetter(raw) {
                 seg = String(raw.prefix(1)) + ":" + String(raw.dropFirst(2))
             }
             url.path.append(url.isSpecial ? PercentEncode.encode(seg, using: .path) : seg)
