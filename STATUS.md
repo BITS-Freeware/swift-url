@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** H2 opaque-host validation errors not failures; 890/25, 0 unexpected; expected-failures pruned by 2.
+- **Last done:** H1 trailing hyphen in special host kept; 892/23, 0 unexpected; expected-failures pruned by 2.
 - **Blocked on:** nothing.
 - **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
