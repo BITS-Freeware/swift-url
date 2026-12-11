@@ -908,6 +908,14 @@ enum Parser {
                     // failure; empty buffer otherwise sets an empty host.
                     if stateOverride != nil {
                         if buffer.isEmpty {
+                            // Per the spec: a special URL with an empty buffer
+                            // is a host-missing failure (the URL is left
+                            // unchanged); an empty buffer with credentials or
+                            // a port is also failure; otherwise an empty
+                            // buffer sets an empty host.
+                            if url.isSpecial {
+                                return "empty-host"
+                            }
                             if !url.username.isEmpty || !url.password.isEmpty || url.port != nil {
                                 return "empty-host"
                             }
@@ -950,10 +958,15 @@ enum Parser {
                 } else {
                     // EOF.
                     if stateOverride != nil {
-                        // Per the spec: empty buffer with credentials or a
-                        // port is failure; empty buffer otherwise sets an
-                        // empty host; non-empty buffer is parsed.
+                        // Per the spec: a special URL with an empty buffer is
+                        // a host-missing failure (the URL is left unchanged);
+                        // an empty buffer with credentials or a port is also
+                        // failure; otherwise an empty buffer sets an empty
+                        // host and a non-empty buffer is parsed.
                         if buffer.isEmpty {
+                            if url.isSpecial {
+                                return "empty-host"
+                            }
                             if !url.username.isEmpty || !url.password.isEmpty || url.port != nil {
                                 return "empty-host"
                             }
