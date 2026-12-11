@@ -25,8 +25,8 @@ echo "== swift test =="
 python3 scripts/run-bounded.py "${TEST_TIMEOUT:-600}" swift test
 
 if [ "$QUICK" -eq 0 ]; then
-  # M6: benchmark runs here in full mode.
-  :
+  echo "== benchmark =="
+  swift run -c release Benchmark
 fi
 
 echo "== check.sh: OK =="

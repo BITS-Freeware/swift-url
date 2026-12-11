@@ -28,5 +28,10 @@ let package = Package(
             dependencies: ["WHATWGURL"],
             path: "Tests/WHATWGURLTests"
         ),
+        .executableTarget(
+            name: "Benchmark",
+            dependencies: ["WHATWGURL"],
+            path: "Sources/Benchmark"
+        ),
     ]
 )
