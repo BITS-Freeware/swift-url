@@ -57,9 +57,6 @@ urltestdata.json#316: expected parse, got failure (error: invalid-host)
 urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
-urltestdata.json#376: href: got "sc://i", want "sc:/i"; pathname: got "//i", want "/i"
-urltestdata.json#377: href: got "sc://i", want "sc://ho/i"; pathname: got "//i", want "/i"
-urltestdata.json#378: href: got "sc://i", want "sc:///i"; pathname: got "//i", want "/i"
 urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
@@ -67,8 +64,6 @@ urltestdata.json#511: expected parse, got failure (error: invalid-host)
 urltestdata.json#669: href: got "sc:////", want "sc:///"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "////", want "/"
 urltestdata.json#670: href: got "sc://///", want "sc:////"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////", want "//"
 urltestdata.json#671: href: got "sc://///x/", want "sc:////x/"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////x/", want "//x/"
-urltestdata.json#690: href: got "non-spec://.//path", want "non-spec:/.//path"; pathname: got "//.//path", want "//path"
-urltestdata.json#691: href: got "non-spec://..//path", want "non-spec:/.//path"; pathname: got "//..//path", want "//path"
 urltestdata.json#744: href: got "file:////a­b/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a­b/p", want "/p"
 urltestdata.json#745: href: got "file:////a%C2%ADb/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a%C2%ADb/p", want "/p"
 urltestdata.json#746: href: got "file:////loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "file:///usr/bin"; pathname: got "//loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "/usr/bin"

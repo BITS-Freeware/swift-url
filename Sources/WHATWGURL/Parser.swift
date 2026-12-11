@@ -910,7 +910,10 @@ enum Parser {
                     } else {
                         state = .path
                     }
-                } else if url.isSpecial {
+                } else if c() == "/" {
+                    // The spec's second branch: any URL (special or not) whose
+                    // relative slash sees "/" goes to the authority state, so
+                    // "///host" against a base drops the base's host.
                     url.path = []
                     state = .authority
                     buffer = ""
