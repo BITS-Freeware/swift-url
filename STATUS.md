@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (Setters and the API) — setters landed; 5 of 284 `setters_tests.json` cases still fail (listed)
-- **Last done:** host/hostname empty buffer on a special URL is a host-missing failure (URL unchanged); backslash terminator only for special URLs. setters_tests 279/284, 0 unexpected. Pushed 8f7c1bb.
+- **Current milestone:** M4 (Setters and the API) — setters + Codable + Foundation conversion landed; 3 of 284 `setters_tests.json` cases still fail (listed)
+- **Last done:** WebAddress is Codable (as the serialized href) with foundationURL conversion; APITests covers Codable round trip, serialized-string encoding, invalid-URL decoding, Foundation conversion, Hashable/Sendable. Pushed aa6ab87.
 - **Blocked on:** nothing.
-- **Next step:** M4 — fix the last 5 setter cases: host#43 (IPv6 `[::1]`), host#45 (port-out-of-range keeps host), pathname#8/25/27 (`.//` serialization). Then M4's API/conversion tests, then M5.
+- **Next step:** M4 — the last 3 setter cases (pathname#8/25/27, the non-special `.//` path serialization) need a serializer fix that doesn't break urltestdata; then M5 (query parameters).
 
 ## M0 starting pass counts (2026-12-03)
 
