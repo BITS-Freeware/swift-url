@@ -4,6 +4,3 @@
 urltestdata.json#669: href: got "sc:////", want "sc:///"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "////", want "/"
 urltestdata.json#670: href: got "sc://///", want "sc:////"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////", want "//"
 urltestdata.json#671: href: got "sc://///x/", want "sc:////x/"; host: got "x", want ""; hostname: got "x", want ""; pathname: got "/////x/", want "//x/"
-urltestdata.json#644: F2 WPT edge case: file:.//p single-dot with c=/ should leave an empty segment
-urltestdata.json#590: F2 /..// against file base leaves an extra empty segment
-urltestdata.json#645: F2 file:/.//p single-dot with c=/ should leave an empty segment

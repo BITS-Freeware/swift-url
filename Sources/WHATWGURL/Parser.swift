@@ -807,6 +807,9 @@ enum Parser {
                     // re-reading c. The scheme state already advanced past
                     // the ":", so c is the code point after it; do not
                     // advance (this codebase has no loop auto-increment).
+                    // Seed the root path: a file URL's path always starts
+                    // with the empty root segment (WPT file:.//p -> //p).
+                    url.path = [""]
                     state = .path
                 }
 
@@ -861,7 +864,9 @@ enum Parser {
                     // Other code point -> path state, re-reading c. The
                     // file state already advanced past the leading "/", so
                     // c is the code point after it; do not decrement (this
-                    // codebase has no loop auto-increment).
+                    // codebase has no loop auto-increment). Seed the root
+                    // path (WPT file:/.//p -> //p).
+                    url.path = [""]
                     state = .path
                 }
 
