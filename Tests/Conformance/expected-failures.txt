@@ -50,7 +50,6 @@ toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#187: expected failure but parsed: http://foo:-80/
 urltestdata.json#281: expected failure but parsed: http://[::]/
 urltestdata.json#283: expected parse, got failure (error: invalid-host)
 urltestdata.json#296: expected parse, got failure (error: invalid-host)
@@ -72,7 +71,6 @@ urltestdata.json#378: href: got "sc://i", want "sc:///i"; pathname: got "//i", w
 urltestdata.json#393: expected parse, got failure (error: invalid-host)
 urltestdata.json#394: expected parse, got failure (error: invalid-host)
 urltestdata.json#395: expected failure but parsed: sc:/
-urltestdata.json#396: expected failure but parsed: sc:t@/
 urltestdata.json#399: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)

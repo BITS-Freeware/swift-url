@@ -476,7 +476,7 @@ enum Parser {
                             }
                             if !portPart.isEmpty {
                                 if let p = Int(portPart) {
-                                    if p > 65535 {
+                                    if p < 0 || p > 65535 {
                                         return (nil, "port-out-of-range")
                                     }
                                     url.port = p
@@ -561,7 +561,7 @@ enum Parser {
                         }
                         url.host = .ipv6(addr.pieces)
                         buffer = ""
-                        state = .hostPortStart
+                        state = .hostPort
                         advance()
                     } else {
                         // Not IPv6: parse the host, then this is a port.
@@ -569,7 +569,7 @@ enum Parser {
                             return (nil, err)
                         }
                         buffer = ""
-                        state = .hostPortStart
+                        state = .hostPort
                         advance()
                     }
                 } else if ch == "@" {
@@ -626,14 +626,14 @@ enum Parser {
                         }
                         url.host = .ipv6(addr.pieces)
                         buffer = ""
-                        state = .hostPortStart
+                        state = .hostPort
                         advance()
                     } else {
                         if let err = parseHost(buffer, into: &url) {
                             return (nil, err)
                         }
                         buffer = ""
-                        state = .hostPortStart
+                        state = .hostPort
                         advance()
                     }
                 } else if ch == "@" {
