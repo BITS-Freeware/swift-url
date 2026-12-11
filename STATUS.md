@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (Setters and the API) — setters landed; 42 of 284 `setters_tests.json` cases still fail (listed)
-- **Last done:** Setter state-override form: host/hostname/path-start/query states honour the override per spec; setters_tests 242/284, 0 unexpected; urltestdata 915/915, toascii 87/87, IdnaTestV2 2328/2328.
+- **Current milestone:** M4 (Setters and the API) — setters landed; 23 of 284 `setters_tests.json` cases still fail (listed)
+- **Last done:** host/hostname `@` under a setter override fails on the empty host (URL unchanged); setters_tests 261/284, 0 unexpected. Pushed b89fcb4.
 - **Blocked on:** nothing.
-- **Next step:** M4 — fix the 42 remaining setter cases (host-replacement, port-state terminator, non-special path serialization, protocol tab-strip), then M4's API/conversion tests, then M5.
+- **Next step:** M4 — fix the remaining 23 setter cases: host#16/41/42/45 (colon/port interplay), host#37/hostname#23 (view-source), host#65/hostname#45 (tab strip), host#69 (empty host + port), pathname serialization cluster, protocol#29, search#8. Then M4's API/conversion tests, then M5.
 
 ## M0 starting pass counts (2026-12-03)
 
