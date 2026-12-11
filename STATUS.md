@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** F2 file host state ':' append fix; 808/107, 0 unexpected; expected-failures pruned by 7.
+- **Last done:** F2 Windows drive letter = exactly 2 code points; 809/106, 0 unexpected; expected-failures pruned by 1.
 - **Blocked on:** nothing.
 - **Next step:** remaining F2 cases (file:// drive letters in host, file URLs against file base, `..`/`/` against drive-letter paths). The pointer fix and serializer path() change landed; the `..`/`/` over-shorten cases need the shorten-path drive-letter guard. Then H1, A1, H2, P2, IDNA (M3).
 
