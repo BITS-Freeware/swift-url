@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M5 (Query parameters) — SearchParams type landed; the WPT `urlsearchparams-*`/`urlencoded-parser` harness wiring is the remaining M5 gate
-- **Last done:** `SearchParams` with get/getAll/has/append/set/delete/sort/forEach/count/toString + sync(to:)/apply(to:) to a WebAddress query; sort uses UTF-16 code-unit order; 11 unit tests green. Pushed 724e529. M4 setters at 281/284 (3 pathname cases listed).
+- **Current milestone:** M5 (Query parameters) — SearchParams type + urlencoded-parser conformance landed; the `urlsearchparams-*` operation suites are the remaining M5 gate
+- **Last done:** `urlencoded-parser.json` (35 cases) wired into the harness, 35/35; the parser skips empty `&` tokens. Pushed 8d5fb84. M4 setters at 281/284 (3 pathname cases listed).
 - **Blocked on:** nothing.
-- **Next step:** M5 — wire the vendored `urlsearchparams-*.any.js` and `urlencoded-parser.any.js` into the conformance harness against `SearchParams`; then M6 (benchmark) and M7 (docs + v0.1.0).
+- **Next step:** M5 — port the `urlsearchparams-*` operation suites (get/getall/has/append/set/delete/sort/size/stringifier) into the harness against `SearchParams`; then M6 (benchmark) and M7 (docs + v0.1.0).
 
 ## M0 starting pass counts (2026-12-03)
 
