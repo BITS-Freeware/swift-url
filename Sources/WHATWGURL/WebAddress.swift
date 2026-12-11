@@ -12,9 +12,9 @@
 
 import Foundation
 
-/// A parsed WHATWG URL. Value type, `Hashable`, `Sendable`. Never uses
-/// Foundation's `URL` for parsing.
-public struct WebAddress: Hashable, Sendable {
+/// A parsed WHATWG URL. Value type, `Hashable`, `Codable` (as the serialized
+/// string), `Sendable`. Never uses Foundation's `URL` for parsing.
+public struct WebAddress: Hashable, Sendable, Codable {
     /// The internal structured form. Internal so the public API is the
     /// serialized accessors below.
     var url: ParsedURL
@@ -99,6 +99,41 @@ public struct WebAddress: Hashable, Sendable {
     /// The scheme with its trailing colon (e.g. `"http:"`). Named
     /// `protocolString` because `protocol` is a Swift keyword.
     public var protocolString: String { url.scheme + ":" }
+
+    // MARK: Codable (as the serialized string)
+
+    public init(from decoder: any Decoder) throws {
+        // The URL is encoded as a single JSON string (the serialized href).
+        let string = try decoder.singleValueContainer().decode(String.self)
+        guard let parsed = WebAddress(string) else {
+            throw DecodingError.dataCorrupted(
+                DecodingError.Context(codingPath: decoder.codingPath,
+                                      debugDescription: "invalid URL: \(string)"))
+        }
+        self = parsed
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(href)
+    }
+
+    // MARK: Foundation URL conversion
+
+    /// Convert to Foundation's `URL`. Returns `nil` for URLs Foundation
+    /// cannot represent (for example, a URL with a non-special scheme that
+    /// Foundation rejects, or one whose serialized form Foundation cannot
+    /// parse).
+    public var foundationURL: URL? {
+        URL(string: href)
+    }
+
+    /// Create from Foundation's `URL`, re-parsing its serialized form with
+    /// the URL Standard. Returns `nil` when the URL's serialized form does
+    /// not parse.
+    public init?(foundationURL: URL) {
+        self.init(foundationURL.absoluteString)
+    }
 
     // MARK: Setters (URLUtils members)
     //
