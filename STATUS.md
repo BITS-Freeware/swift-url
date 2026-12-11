@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M4 (Setters and the API) — setters landed; 20 of 284 `setters_tests.json` cases still fail (listed)
-- **Last done:** tab/LF/CR strip per Unicode scalar (\r\n is one grapheme cluster); protocol#29, host#65, hostname#45 now pass. setters_tests 264/284, 0 unexpected. Pushed 9cfb695.
+- **Current milestone:** M4 (Setters and the API) — setters landed; 5 of 284 `setters_tests.json` cases still fail (listed)
+- **Last done:** host/hostname empty buffer on a special URL is a host-missing failure (URL unchanged); backslash terminator only for special URLs. setters_tests 279/284, 0 unexpected. Pushed 8f7c1bb.
 - **Blocked on:** nothing.
-- **Next step:** M4 — fix the remaining 20 setter cases: host#16/41/42/45 (colon/port interplay), host#37/hostname#23 (view-source), host#69 (empty host + port), pathname serialization cluster, search#8. Then M4's API/conversion tests, then M5.
+- **Next step:** M4 — fix the last 5 setter cases: host#43 (IPv6 `[::1]`), host#45 (port-out-of-range keeps host), pathname#8/25/27 (`.//` serialization). Then M4's API/conversion tests, then M5.
 
 ## M0 starting pass counts (2026-12-03)
 
