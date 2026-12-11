@@ -170,7 +170,10 @@ public struct WebAddress: Hashable, Sendable {
     /// URL unchanged.
     public mutating func setPathname(_ newValue: String) {
         guard !url.isOpaquePath else { return }
-        url.path = []
+        // A URL's path starts with the empty root segment; the setter keeps
+        // that root so the serialized path begins with "/" (WPT
+        // pathname#6/7/18/19).
+        url.path = [""]
         var copy = url
         let error = Parser.parseSetter(newValue, state: .pathStart, url: &copy)
         if error == nil { url = copy }
