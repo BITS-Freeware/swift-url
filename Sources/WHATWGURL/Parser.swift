@@ -743,9 +743,13 @@ enum Parser {
                     }
                     state = .hostname
                     advance()
-                } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
+                } else if let ch, ch == "/" || ch == "?" || ch == "#"
+                    || (url.isSpecial && ch == "\\") {
                     // Terminator: parse the host and stop (the setter form
-                    // does not continue into the path/query/fragment).
+                    // does not continue into the path/query/fragment). Per
+                    // the spec, a backslash is only a terminator for special
+                    // URLs; for a non-special URL it is an ordinary host
+                    // character (WPT host#37 "example.com\stuff").
                     if stateOverride != nil {
                         if buffer.isEmpty {
                             // Per the spec: a special URL with an empty buffer
@@ -788,7 +792,12 @@ enum Parser {
                 } else if let ch {
                     if ch == "[" { insideBrackets = true }
                     if ch == "]" { insideBrackets = false }
-                    if isForbiddenHostCodePoint(ch) {
+                    // The spec's host state appends c without a forbidden
+                    // check; the forbidden-host rejection happens in host
+                    // parsing, which only rejects code points outside an
+                    // IPv6 literal. Track forbidden code points here so the
+                    // "@" branch can reject them, but only outside brackets.
+                    if !insideBrackets, isForbiddenHostCodePoint(ch) {
                         bufferHasForbiddenHost = true
                     }
                     buffer.append(ch)
@@ -796,6 +805,14 @@ enum Parser {
                 } else {
                     // EOF.
                     if stateOverride != nil {
+                        // A forbidden host code point outside brackets is a
+                        // failure (host parsing rejects them); inside an IPv6
+                        // literal the brackets are the delimiters and the
+                        // code points between them are the address (WPT
+                        // host#43 "[::1]").
+                        if bufferHasForbiddenHost, !insideBrackets {
+                            return "forbidden-host-code-point"
+                        }
                         if buffer.isEmpty {
                             // Same rules as the terminator branch.
                             if url.isSpecial {
@@ -880,9 +897,13 @@ enum Parser {
                     }
                     state = .hostname
                     advance()
-                } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
+                } else if let ch, ch == "/" || ch == "?" || ch == "#"
+                    || (url.isSpecial && ch == "\\") {
                     // Terminator: parse the host and stop (the setter form
                     // does not continue into the path/query/fragment). Per
+                    // the spec, a backslash is only a terminator for special
+                    // URLs; for a non-special URL it is an ordinary host
+                    // character (WPT host#37 "example.com\stuff"). Per
                     // the spec: empty buffer with credentials or a port is
                     // failure; empty buffer otherwise sets an empty host.
                     if stateOverride != nil {
