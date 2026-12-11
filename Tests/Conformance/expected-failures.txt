@@ -50,7 +50,6 @@ toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#281: expected failure but parsed: http://[::]/
 urltestdata.json#283: expected parse, got failure (error: invalid-host)
 urltestdata.json#296: expected parse, got failure (error: invalid-host)
 urltestdata.json#308: expected parse, got failure (error: invalid-host)
@@ -110,13 +109,6 @@ urltestdata.json#800: expected failure but parsed: http://foo.0x
 urltestdata.json#803: expected failure but parsed: https://y
 urltestdata.json#821: expected parse, got failure (error: invalid-host)
 urltestdata.json#824: expected parse, got failure (error: invalid-host)
-urltestdata.json#833: expected failure but parsed: data:
-urltestdata.json#839: expected failure but parsed: javascript:
-urltestdata.json#845: expected failure but parsed: mailto:
-urltestdata.json#851: expected failure but parsed: intent:
-urltestdata.json#857: expected failure but parsed: urn:
-urltestdata.json#863: expected failure but parsed: turn:
-urltestdata.json#869: expected failure but parsed: stun:
 urltestdata.json#900: href: got "non-special://path", want "non-special:/\\path"; pathname: got "//path", want "/\\path"
 urltestdata.json#901: expected failure but parsed: non-special:/a
 urltestdata.json#902: href: got "non-special:/a/b", want "non-special://host/a\\b"; pathname: got "/a/b", want "/a\\b"

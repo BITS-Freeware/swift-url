@@ -30,8 +30,12 @@ public enum IPv6 {
         var compress: Int? = nil
         var pointer = 0
 
-        // If the input starts with "::", consume it.
-        if pointer < chars.count, chars[pointer] == ":", pointer + 1 < chars.count, chars[pointer + 1] == ":" {
+        // If the input starts with ":", the next code point must be ":" too
+        // (IPv6-invalid-compression otherwise); consume both.
+        if pointer < chars.count, chars[pointer] == ":" {
+            guard pointer + 1 < chars.count, chars[pointer + 1] == ":" else {
+                return nil
+            }
             pointer += 2
             pieceIndex = 1
             compress = 1
