@@ -35,6 +35,11 @@ struct ParsedURL: Sendable, Hashable {
     /// decide whether to emit `//` (host non-null) or not (host missing).
     var hasHost: Bool = false
 
+    /// True when the path is a URL path segment (opaque), not a list. An
+    /// opaque path serializes as the segment itself with no leading `/` and
+    /// no `/`-joining. Set by the opaque path state.
+    var isOpaquePath: Bool = false
+
     /// "Shorten" the path (URL Standard): remove the last item, if any. Used
     /// by the relative state to drop the base's last segment and by `..`
     /// segments.
@@ -86,6 +91,8 @@ enum ParserState: Sendable {
     case hostname
     case hostPortStart
     case hostPort
+    case pathOrAuthority
+    case opaquePath
     case path
     case specialAuthoritySlashes
     case specialAuthorityIgnoreSlashes
@@ -148,6 +155,7 @@ enum Parser {
             url.hasHost = b.hasHost
             url.port = b.port
             url.path = b.path
+            url.isOpaquePath = b.isOpaquePath
             url.query = b.query
             url.fragment = nil
         }
@@ -259,18 +267,19 @@ enum Parser {
                         }
                     } else {
                         url.isSpecial = false
-                        // Check for "://"
-                        if pointer + 2 < chars.count
-                            && chars[pointer + 1] == "/"
-                            && chars[pointer + 2] == "/" {
-                            pointer += 2
-                            // "://" seen: the host is present (possibly empty).
-                            url.hasHost = true
-                            state = .authority
+                        // Non-special scheme (URL Standard). If the remaining
+                        // input starts with "/", go to path or authority state
+                        // and increase pointer by 1 (the path is a list, not
+                        // opaque). Otherwise the path is opaque (cannot-be-a-
+                        // base): empty path + opaque path state.
+                        if pointer + 1 < chars.count && chars[pointer + 1] == "/" {
+                            pointer += 1
+                            state = .pathOrAuthority
                         } else {
-                            // Cannot-be-a-base URL.
                             url.isCannotBeABase = true
-                            state = .path
+                            url.isOpaquePath = true
+                            url.path = []
+                            state = .opaquePath
                         }
                         buffer = ""
                         advance()
@@ -294,6 +303,7 @@ enum Parser {
                     // base has an opaque path and c is "#".
                     url.scheme = b.scheme
                     url.path = b.path
+                    url.isOpaquePath = b.isOpaquePath
                     url.query = b.query
                     url.fragment = ""
                     state = .fragment
@@ -768,6 +778,59 @@ enum Parser {
                     }
                     state = .path
                     // Do not advance; re-read c in path state (per spec, decrease pointer by 1).
+                }
+
+            case .pathOrAuthority:
+                // Path or authority state (URL Standard). If c is "/", go to
+                // authority state (the host is present, possibly empty) and
+                // consume the "/". Otherwise go to path state and decrease
+                // pointer by 1 (re-read c); the path is a list.
+                if ch == "/" {
+                    url.hasHost = true
+                    state = .authority
+                    advance()
+                } else {
+                    state = .path
+                    if pointer > 0 { pointer -= 1 }
+                }
+
+            case .opaquePath:
+                // Opaque path state (URL Standard). The path is a single URL
+                // path segment accumulated in the buffer code point by code
+                // point, percent-encoded with the C0 control set. "?" starts
+                // the query, "#" the fragment.
+                if ch == "?" {
+                    url.path.append(PercentEncode.encode(buffer, using: .c0Control))
+                    buffer = ""
+                    url.query = ""
+                    state = .query
+                    advance()
+                } else if ch == "#" {
+                    url.path.append(PercentEncode.encode(buffer, using: .c0Control))
+                    buffer = ""
+                    url.fragment = ""
+                    state = .fragment
+                    advance()
+                } else if let ch {
+                    if ch == " " {
+                        // Invalid-URL-unit validation error. A space before
+                        // "?" or "#" is encoded as "%20"; otherwise a literal
+                        // space is appended.
+                        if pointer + 1 < chars.count
+                            && (chars[pointer + 1] == "?" || chars[pointer + 1] == "#") {
+                            buffer.append("%20")
+                        } else {
+                            buffer.append(" ")
+                        }
+                    } else {
+                        buffer.append(ch)
+                    }
+                    advance()
+                } else {
+                    // EOF: append the accumulated segment.
+                    url.path.append(PercentEncode.encode(buffer, using: .c0Control))
+                    buffer = ""
+                    break parseLoop
                 }
 
             case .path:

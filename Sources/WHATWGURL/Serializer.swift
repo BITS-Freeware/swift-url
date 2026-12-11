@@ -90,8 +90,12 @@ enum Serializer {
 
     /// The path (the WHATWG `pathname` accessor). Special URLs always have a
     /// leading `/`; the parser stores the first segment as `""` for them, so
-    /// joining with `/` reproduces it.
+    /// joining with `/` reproduces it. An opaque path (a URL path segment)
+    /// serializes as the segment itself, with no leading `/` and no joining.
     static func path(_ url: ParsedURL) -> String {
+        if url.isOpaquePath {
+            return url.path.joined(separator: "")
+        }
         if url.isSpecial {
             // Special URLs always have a leading "/". The parser stores the
             // first segment as "", so joining with "/" and prepending the
@@ -110,6 +114,9 @@ enum Serializer {
     /// item is the empty string" rule). The `pathname` accessor does NOT
     /// include this prefix — it is only in the href.
     static func hrefPath(_ url: ParsedURL) -> String {
+        if url.isOpaquePath {
+            return url.path.joined(separator: "")
+        }
         if url.isSpecial {
             return path(url)
         }
