@@ -72,6 +72,11 @@ private func isNormalizedWindowsDriveLetter(_ s: String) -> Bool {
     return chars[0].isASCIILetter && chars[1] == ":"
 }
 
+/// True when any path segment is a normalized Windows drive letter.
+private func pathHasDriveLetter(_ path: [String]) -> Bool {
+    path.contains { isNormalizedWindowsDriveLetter($0) }
+}
+
 private func startsWithWindowsDriveLetter(_ s: String) -> Bool {
     guard s.count >= 2 else { return false }
     let chars = Array(s)
@@ -666,10 +671,15 @@ enum Parser {
                     } else if let ch {
                         url.query = nil
                         let remaining = String(chars[pointer...])
-                        if !startsWithWindowsDriveLetter(remaining) {
-                            url.shortenPath()
-                        } else {
+                        if startsWithWindowsDriveLetter(remaining) {
                             url.path = []
+                        } else if !(remaining.hasPrefix(".") && pathHasDriveLetter(url.path)) {
+                            // A plain relative segment replaces the base's
+                            // last segment. "." / ".." against a drive-letter
+                            // path is left to the path state, which shortens
+                            // with the file drive-letter guard; shortening here
+                            // would remove the drive letter's trailing segment.
+                            url.shortenPath()
                         }
                         state = .path
                         // "decrease pointer by 1": this loop does not
