@@ -77,6 +77,22 @@ private func pathHasDriveLetter(_ path: [String]) -> Bool {
     path.contains { isNormalizedWindowsDriveLetter($0) }
 }
 
+/// The index of the last ":" in `s` that is outside square brackets, or
+/// nil when there is none. IPv6 hosts keep their ":" inside brackets.
+private func lastColonOutsideBrackets(_ s: String) -> String.Index? {
+    var inside = false
+    var last: String.Index?
+    var idx = s.startIndex
+    while idx < s.endIndex {
+        let ch = s[idx]
+        if ch == "[" { inside = true }
+        if ch == "]" { inside = false }
+        if ch == ":" && !inside { last = idx }
+        idx = s.index(after: idx)
+    }
+    return last
+}
+
 private func startsWithWindowsDriveLetter(_ s: String) -> Bool {
     guard s.count >= 2 else { return false }
     let chars = Array(s)
@@ -146,6 +162,12 @@ enum Parser {
         var pointer = 0
         var buffer = ""
         var bufferHasForbiddenHost = false
+        var insideBrackets = false
+        // Where the current authority/host buffer starts in `chars`, so the
+        // authority state can re-process it through the host state (the
+        // URL Standard's "decrease pointer by buffer's code point length
+        // + 1").
+        var bufferStart = 0
 
         func c() -> Character? { pointer < chars.count ? chars[pointer] : nil }
         func advance() { pointer += 1 }
@@ -443,6 +465,12 @@ enum Parser {
                         if let colonIdx = buffer.lastIndex(of: ":") {
                             let hostPart = String(buffer[..<colonIdx])
                             let portPart = String(buffer[buffer.index(after: colonIdx)...])
+                            // The host state's ":" branch fails for an empty
+                            // buffer: an empty host with a port is a
+                            // host-missing failure.
+                            if hostPart.isEmpty {
+                                return (nil, "empty-host")
+                            }
                             if let err = parseHost(hostPart, into: &url) {
                                 return (nil, err)
                             }
@@ -475,19 +503,56 @@ enum Parser {
                     }
                     advance()
                 } else if let ch {
+                    if buffer.isEmpty { bufferStart = pointer }
+                    if ch == "[" { insideBrackets = true }
+                    if ch == "]" { insideBrackets = false }
                     buffer.append(ch)
                     advance()
                 } else {
-                    // EOF: parse the host.
-                    if let err = parseHost(buffer, into: &url) {
-                        return (nil, err)
+                    // EOF: parse the host. Split on the last ":" outside
+                    // brackets to separate host from port (the spec's
+                    // authority state re-processes the buffer through the
+                    // host state, which does this split). A special URL
+                    // with an empty host buffer is a host-missing failure.
+                    if buffer.isEmpty {
+                        if url.isSpecial {
+                            return (nil, "empty-host")
+                        }
+                        break parseLoop
+                    }
+                    if let colonIdx = lastColonOutsideBrackets(buffer) {
+                        let hostPart = String(buffer[..<colonIdx])
+                        let portPart = String(buffer[buffer.index(after: colonIdx)...])
+                        // The host state's ":" branch fails for an empty
+                        // buffer: an empty host with a port is a
+                        // host-missing failure.
+                        if hostPart.isEmpty {
+                            return (nil, "empty-host")
+                        }
+                        if let err = parseHost(hostPart, into: &url) {
+                            return (nil, err)
+                        }
+                        if !portPart.isEmpty {
+                            if let p = Int(portPart) {
+                                if p > 65535 {
+                                    return (nil, "port-out-of-range")
+                                }
+                                url.port = p
+                            } else {
+                                return (nil, "invalid-port")
+                            }
+                        }
+                    } else {
+                        if let err = parseHost(buffer, into: &url) {
+                            return (nil, err)
+                        }
                     }
                     buffer = ""
                     break parseLoop
                 }
 
             case .host:
-                if ch == ":" {
+                if ch == ":" && !insideBrackets {
                     if buffer.hasPrefix("[") {
                         // IPv6.
                         let inner = String(buffer.dropFirst().dropLast())
@@ -535,6 +600,8 @@ enum Parser {
                     }
                     advance()
                 } else if let ch {
+                    if ch == "[" { insideBrackets = true }
+                    if ch == "]" { insideBrackets = false }
                     if isForbiddenHostCodePoint(ch) {
                         bufferHasForbiddenHost = true
                     }
@@ -550,7 +617,7 @@ enum Parser {
                 }
 
             case .hostname:
-                if ch == ":" {
+                if ch == ":" && !insideBrackets {
                     if buffer.hasPrefix("[") {
                         // IPv6.
                         let inner = String(buffer.dropFirst().dropLast())
@@ -596,6 +663,8 @@ enum Parser {
                     }
                     advance()
                 } else if let ch {
+                    if ch == "[" { insideBrackets = true }
+                    if ch == "]" { insideBrackets = false }
                     if isForbiddenHostCodePoint(ch) {
                         bufferHasForbiddenHost = true
                     }
