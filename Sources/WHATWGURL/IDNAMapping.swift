@@ -39,7 +39,7 @@ public enum IDNAMapping {
 
     /// Map a single code point. Returns the replacement code points, or nil
     /// if the code point is disallowed.
-    static func mapScalar(_ cp: UInt32) -> [UInt32]? {
+    public static func mapScalar(_ cp: UInt32) -> [UInt32]? {
         let row = findRow(cp)
         guard let row = row else { return nil }
         switch IDNAMappingStatus(rawValue: row.status) {

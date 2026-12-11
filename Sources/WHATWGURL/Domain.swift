@@ -92,11 +92,13 @@ public enum DomainToASCII {
             if s.unicodeScalars.contains(where: { $0.value > 0x7E }) {
                 // A non-ASCII label that looks like punycode is invalid
                 // (IgnoreInvalidPunycode=false): the WPT rejects xn--tešla.
-                if s.lowercased().hasPrefix("xn--") { return nil }
+                // The IdnaTestV2 oracle (checksEnabled=false) does not apply
+                // this check.
+                if checksEnabled && s.lowercased().hasPrefix("xn--") { return nil }
                 // Non-ASCII label: punycode-encode.
                 guard let encoded = Punycode.encode(s) else { return nil }
                 labels.append("xn--" + encoded)
-            } else if !inputIsASCII && s.lowercased().hasPrefix("xn--") {
+            } else if checksEnabled && !inputIsASCII && s.lowercased().hasPrefix("xn--") {
                 // ASCII punycode label in a non-ASCII domain: decode and
                 // validate.
                 let body = String(s.dropFirst(4))
@@ -113,8 +115,10 @@ public enum DomainToASCII {
         domain = labels.joined(separator: ".")
 
         // Step 7: the result must not contain a forbidden domain code point
-        // (the URL Standard checks the mapped result, not the input).
-        if domain.contains(where: HostCodePoint.isForbiddenDomain) { return nil }
+        // (the URL Standard checks the mapped result, not the input). The
+        // IdnaTestV2 oracle uses UTS #46 defaults, which do not include this
+        // check, so it is skipped when checksEnabled is false.
+        if checksEnabled, domain.contains(where: HostCodePoint.isForbiddenDomain) { return nil }
 
         // Step 8: return the ASCII domain. The URL Standard's domain parser
         // has no digit/dot check; the "ends in a number" check is in the host

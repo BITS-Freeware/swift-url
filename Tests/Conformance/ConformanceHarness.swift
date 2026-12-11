@@ -18,6 +18,11 @@ enum Conformance {
         Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "wpt")
     }
 
+    /// Look up a resource in the `unicode` subdirectory.
+    static func unicodeURL(_ name: String) -> URL? {
+        Bundle.module.url(forResource: name, withExtension: nil, subdirectory: "unicode")
+    }
+
     /// Look up a resource at the bundle root (not in the `wpt` subdirectory).
     static func rootURL(_ name: String) -> URL? {
         Bundle.module.url(forResource: name, withExtension: nil)
