@@ -480,12 +480,15 @@ enum Parser {
                     }
                     buffer = ""
                     advance()
-                } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
+                } else if let ch, ch == "/" || (url.isSpecial && ch == "\\") || ch == "?" || ch == "#" {
                     // The host state's EOF/terminator handling: a special
                     // URL with an empty host buffer is a host-missing
                     // failure (this covers http://? and http://#). A URL
                     // with credentials but an empty host also fails
-                    // (sc://te@s:t@/).
+                    // (sc://te@s:t@/). A backslash only terminates the
+                    // authority for special URLs; for non-special URLs it is
+                    // an ordinary host character (and a forbidden host code
+                    // point, so the opaque-host parser rejects it).
                     if buffer.isEmpty && (url.isSpecial || atSignSeen) {
                         return (nil, "empty-host")
                     }
