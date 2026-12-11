@@ -1030,14 +1030,17 @@ enum Parser {
         }
 
         if url.isSpecial {
+            // Special URLs lowercase the host before any parsing (the URL
+            // Standard's "domain to ASCII" lowercases for special URLs).
+            let host = buffer.lowercased()
             // Special URLs: try IPv4 first. If it succeeds, use it.
-            if let ipv4 = IPv4.parse(buffer) {
+            if let ipv4 = IPv4.parse(host) {
                 url.host = .ipv4(ipv4)
                 return nil
             }
             // IPv4 failed. If it's a domain, domain-to-ASCII. Else failure.
-            if isDomain(buffer) {
-                let domain = DomainToASCII.toASCII(buffer, isBasicURL: true)
+            if isDomain(host) {
+                let domain = DomainToASCII.toASCII(host, isBasicURL: true)
                 if let domain {
                     url.host = .domain(domain)
                     return nil

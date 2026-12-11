@@ -52,14 +52,9 @@ urltestdata.json#46: expected parse, got failure (error: invalid-host)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
 urltestdata.json#187: expected failure but parsed: http://foo:-80/
-urltestdata.json#277: href: got "http://ExAmPlE.CoM/", want "http://example.com/"; origin: got "http://ExAmPlE.CoM", want "http://example.com"; host: got "ExAmPlE.CoM", want "example.com"; hostname: got "ExAmPlE.CoM", want "example.com"
 urltestdata.json#281: expected failure but parsed: http://[::]/
 urltestdata.json#283: expected parse, got failure (error: invalid-host)
 urltestdata.json#296: expected parse, got failure (error: invalid-host)
-urltestdata.json#304: href: got "http://a.b.c.XN--pokxncvks", want "http://a.b.c.xn--pokxncvks/"; origin: got "http://a.b.c.XN--pokxncvks", want "http://a.b.c.xn--pokxncvks"; host: got "a.b.c.XN--pokxncvks", want "a.b.c.xn--pokxncvks"; hostname: got "a.b.c.XN--pokxncvks", want "a.b.c.xn--pokxncvks"; pathname: got "", want "/"
-urltestdata.json#305: href: got "http://a.b.c.Xn--pokxncvks", want "http://a.b.c.xn--pokxncvks/"; origin: got "http://a.b.c.Xn--pokxncvks", want "http://a.b.c.xn--pokxncvks"; host: got "a.b.c.Xn--pokxncvks", want "a.b.c.xn--pokxncvks"; hostname: got "a.b.c.Xn--pokxncvks", want "a.b.c.xn--pokxncvks"; pathname: got "", want "/"
-urltestdata.json#306: href: got "http://10.0.0.XN--pokxncvks", want "http://10.0.0.xn--pokxncvks/"; origin: got "http://10.0.0.XN--pokxncvks", want "http://10.0.0.xn--pokxncvks"; host: got "10.0.0.XN--pokxncvks", want "10.0.0.xn--pokxncvks"; hostname: got "10.0.0.XN--pokxncvks", want "10.0.0.xn--pokxncvks"; pathname: got "", want "/"
-urltestdata.json#307: href: got "http://10.0.0.xN--pokxncvks", want "http://10.0.0.xn--pokxncvks/"; origin: got "http://10.0.0.xN--pokxncvks", want "http://10.0.0.xn--pokxncvks"; host: got "10.0.0.xN--pokxncvks", want "10.0.0.xn--pokxncvks"; hostname: got "10.0.0.xN--pokxncvks", want "10.0.0.xn--pokxncvks"; pathname: got "", want "/"
 urltestdata.json#308: expected parse, got failure (error: invalid-host)
 urltestdata.json#315: expected parse, got failure (error: invalid-host)
 urltestdata.json#316: expected parse, got failure (error: invalid-host)
@@ -103,7 +98,6 @@ urltestdata.json#697: expected parse, got failure (error: invalid-host)
 urltestdata.json#698: expected parse, got failure (error: invalid-host)
 urltestdata.json#699: expected parse, got failure (error: invalid-host)
 urltestdata.json#700: expected parse, got failure (error: invalid-host)
-urltestdata.json#716: href: got "http://0X7F.0.0.0X7G", want "http://0x7f.0.0.0x7g/"; host: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; hostname: got "0X7F.0.0.0X7G", want "0x7f.0.0.0x7g"; pathname: got "", want "/"
 urltestdata.json#735: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#737: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#744: href: got "file:////a­b/p", want "file://ab/p"; host: got "", want "ab"; hostname: got "", want "ab"; pathname: got "//a­b/p", want "/p"
