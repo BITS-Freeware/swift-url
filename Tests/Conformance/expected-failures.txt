@@ -60,7 +60,6 @@ urltestdata.json#329: expected parse, got failure (error: invalid-host)
 urltestdata.json#376: href: got "sc://i", want "sc:/i"; pathname: got "//i", want "/i"
 urltestdata.json#377: href: got "sc://i", want "sc://ho/i"; pathname: got "//i", want "/i"
 urltestdata.json#378: href: got "sc://i", want "sc:///i"; pathname: got "//i", want "/i"
-urltestdata.json#394: expected parse, got failure (error: invalid-host)
 urltestdata.json#399: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)

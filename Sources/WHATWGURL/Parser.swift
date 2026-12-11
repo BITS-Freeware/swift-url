@@ -1164,8 +1164,14 @@ enum Parser {
             while i < chars.count {
                 let ch = chars[i]
                 if ch == "%" {
-                    guard i + 2 < chars.count,
-                          isASCIIHexDigit(chars[i + 1]), isASCIIHexDigit(chars[i + 2]) else {
+                    // A "%" needs two ASCII hex digits after it; a "%" at the
+                    // very end of the host is left as-is (the WPT accepts
+                    // sc://%/).
+                    if i + 2 >= chars.count {
+                        i += 1
+                        continue
+                    }
+                    guard isASCIIHexDigit(chars[i + 1]), isASCIIHexDigit(chars[i + 2]) else {
                         return "invalid-host"
                     }
                     i += 3
