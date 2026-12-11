@@ -1,9 +1,9 @@
 # Status
 
 - **Current milestone:** M3 (IDNA) — ToASCII core landed; CheckBidi/CheckJoiners and IdnaTestV2 wiring remain
-- **Last done:** urltestdata.json 915/915, toascii.json 87/87, percent-encoding 7/7; expected-failures.txt EMPTY. The empty-authority slash-run fix (#669-671) and the file root-path seed (#644/#645) landed. Pushed 4c56806.
+- **Last done:** IdnaTestV2 harness wired — 2328 applicable lines pass, 0 unexpected; toascii 87/87, urltestdata 915/915. M3's ToASCII gate is met except ToUnicode (the "and back" half). Pushed 6f8acbe.
 - **Blocked on:** nothing.
-- **Next step:** M3's remaining gate is IdnaTestV2.txt (6396 lines). With checks off, 4245 match; the mismatches are mapping-table-version disagreements (U+2488 etc. — the vendored IdnaTestV2 predates the v18 table that marks them disallowed), xn-- oracle differences, and surrogate/ill-formed cases the conformance note says to skip. Wire the harness skipping those, then ToUnicode, then M4 setters.
+- **Next step:** M3 still needs ToUnicode (domain to Unicode, the "and back" half) to fully meet its Done-when, then M4 setters. IdnaTestV2 applicable lines pass; the skipped lines are documented in the harness.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -25,6 +25,7 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-11: IdnaTestV2 harness, 2328 applicable lines pass; pushed 6f8acbe.
 - 2026-12-11: urltestdata 915/915 (empty expected-failures); empty-authority slash runs + file root-path seed; pushed 4c56806.
 - 2026-12-11: IDNA code-point label split + checksEnabled; toascii 87/87, urltestdata 909/915; pushed b4f19a0.
 - 2026-12-11: M3 CheckBidi + CheckJoiners; toascii 87/87, urltestdata 909/915; pushed 2b5c9f8.
