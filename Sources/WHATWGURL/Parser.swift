@@ -181,6 +181,17 @@ enum Parser {
             url.path.append(seg)
         }
 
+        // Host parsing (URL Standard) for the file host state. Sets the
+        // URL's host from `buffer`; "localhost" and the empty buffer both
+        // map to the empty host. Returns a validation error, if any.
+        func setFileHost(_ buffer: String) -> String? {
+            if buffer.isEmpty || buffer.lowercased() == "localhost" {
+                url.host = .empty
+                return nil
+            }
+            return parseHost(buffer, into: &url)
+        }
+
         parseLoop: while true {
             let ch = c()
 
@@ -539,10 +550,14 @@ enum Parser {
                 }
 
             case .file:
+                // File state (URL Standard). The scheme was just consumed, so
+                // c is the code point after "file:".
                 if let ch, ch == "/" || ch == "\\" {
+                    // "/" or "\" -> file slash state.
                     state = .fileSlash
                     advance()
                 } else if let b = baseParsed, b.isFile {
+                    // Inherit the base's file-URL parts.
                     url.host = b.host
                     url.path = b.path
                     url.query = b.query
@@ -563,83 +578,102 @@ enum Parser {
                             url.path = []
                         }
                         state = .path
-                        if pointer > 0 { pointer -= 1 }
+                        // "decrease pointer by 1": this loop does not
+                        // auto-increment, so do not advance.
                     } else {
                         state = .path
                         break parseLoop
                     }
                 } else {
+                    // No base (or a non-file base): go to path state,
+                    // re-reading c ("decrease pointer by 1").
                     state = .path
                     if pointer > 0 { pointer -= 1 }
                 }
 
             case .fileSlash:
+                // File slash state (URL Standard). Inherits the base's host
+                // (and the drive-letter quirk for base path[0]); the base's
+                // path and query are inherited only by file state.
                 if let ch, ch == "/" || ch == "\\" {
+                    // "/" or "\" -> file host state.
                     state = .fileHost
                     advance()
                 } else if ch == nil {
+                    // EOF: inherit the base's host, then end.
                     if let b = baseParsed, b.isFile {
                         url.host = b.host
                     }
-                    url.path.append("")
                     break parseLoop
                 } else {
                     if let b = baseParsed, b.isFile {
                         url.host = b.host
+                        // Drive-letter quirk: if the rest of the input does
+                        // not start with a Windows drive letter and the
+                        // base's path[0] is a normalized Windows drive
+                        // letter, append it to our path.
                         let remaining = String(chars[pointer...])
-                        if !startsWithWindowsDriveLetter(remaining), let first = b.path.first, first.count >= 2,
-                           first.first!.isASCIILetter, first[first.index(after: first.startIndex)] == ":" {
+                        if !startsWithWindowsDriveLetter(remaining),
+                           let first = b.path.first,
+                           isNormalizedWindowsDriveLetter(first) {
                             url.path.append(first)
                         }
                     }
+                    // Other code point -> path state, re-reading c.
                     state = .path
                     if pointer > 0 { pointer -= 1 }
                 }
 
             case .fileHost:
+                // File host state (URL Standard). "decrease pointer by 1"
+                // means re-read c, which this loop does by not advancing.
                 if ch == nil {
-                    // Per spec: if buffer is a Windows drive letter, keep it
-                    // and go to path state (do not parse host).
+                    // EOF. A Windows drive letter in the buffer goes to
+                    // path state with the buffer kept; otherwise the host
+                    // is the buffer (empty buffer -> empty host) and we end.
                     if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
                         state = .path
-                        if pointer > 0 { pointer -= 1 }
-                        continue
-                    }
-                    if !buffer.isEmpty {
-                        if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
-                        }
-                        if url.host == .domain("localhost") { url.host = .empty }
+                    } else {
+                        if let err = setFileHost(buffer) { return (nil, err) }
                         buffer = ""
+                        break parseLoop
                     }
-                    break parseLoop
-                }
-                if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
-                    // Per spec: if buffer is a Windows drive letter, keep it
-                    // and go to path state (do not parse host).
+                } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
+                        // Drive letter: keep the buffer for path state.
                         state = .path
-                        if pointer > 0 { pointer -= 1 }
-                        continue
-                    }
-                    if !buffer.isEmpty {
-                        if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
-                        }
-                        if url.host == .domain("localhost") { url.host = .empty }
+                    } else {
+                        if let err = setFileHost(buffer) { return (nil, err) }
                         buffer = ""
+                        if ch == "/" || ch == "\\" {
+                            // "/" or "\" -> path state. Leave the pointer ON
+                            // the slash so path state consumes it as the
+                            // leading path segment (the empty first segment
+                            // for file:///...). Do not decrement: the old
+                            // pointer -= 1 re-read the previous character and
+                            // double-counted the slash.
+                            state = .path
+                        } else if ch == "?" {
+                            url.query = ""
+                            state = .query
+                            advance()
+                        } else {
+                            url.fragment = ""
+                            state = .fragment
+                            advance()
+                        }
                     }
-                    state = .path
-                    if pointer > 0 { pointer -= 1 }
                 } else if let ch, ch == ":" {
-                    if !buffer.isEmpty {
-                        if let err = parseHost(buffer, into: &url) {
-                            return (nil, err)
-                        }
+                    if !buffer.isEmpty && isWindowsDriveLetter(buffer) {
+                        // Drive letter: keep the buffer for path state.
+                        state = .path
+                    } else {
+                        if let err = setFileHost(buffer) { return (nil, err) }
                         buffer = ""
+                        // ":" ends the host: path state, re-reading c.
+                        state = .path
+                        if pointer > 0 { pointer -= 1 }
                     }
-                    state = .path
-                    advance()
                 } else if let ch {
                     if isForbiddenHostCodePoint(ch) { bufferHasForbiddenHost = true }
                     buffer.append(ch)
