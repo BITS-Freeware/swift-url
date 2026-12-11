@@ -57,12 +57,13 @@ public enum DomainToASCII {
         // Step 4: a non-ASCII domain needs IDNA (M3).
         if domain.unicodeScalars.contains(where: { $0.value > 0x7E }) { return nil }
 
-        // Step 5: for special URLs, a domain ending in a digit, dot, or
-        // hyphen is a failure.
+        // Step 5: for special URLs, a domain ending in a digit or dot is a
+        // failure. A trailing hyphen (as in the empty punycode label "xn--")
+        // is kept: the WPT accepts file://xn--/ and https://xn--/.
         if isBasicURL {
             if let last = domain.last {
                 if let a = last.asciiValue {
-                    if (a >= 0x30 && a <= 0x39) || a == 0x2E || a == 0x2D {
+                    if (a >= 0x30 && a <= 0x39) || a == 0x2E {
                         return nil
                     }
                 }
