@@ -70,7 +70,6 @@ urltestdata.json#749: href: got "file:////xn--/p", want "file://xn--/p"; host: g
 urltestdata.json#757: expected parse, got failure (error: invalid-host)
 urltestdata.json#758: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#759: expected parse, got failure (error: invalid-host)
-urltestdata.json#761: href: got "foo:/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "foo://host/%20!%22$%&\'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~"; pathname: got "/ !\"$%&\'()*+,-./:;<=>@[/]^_`{|}~", want "/%20!%22$%&\'()*+,-./:;%3C=%3E@[\\]%5E_%60%7B|%7D~"
 urltestdata.json#798: expected parse, got failure (error: invalid-host)
 urltestdata.json#800: expected failure but parsed: http://foo.0x
 urltestdata.json#821: expected parse, got failure (error: invalid-host)

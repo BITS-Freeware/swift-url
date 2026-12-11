@@ -1002,7 +1002,10 @@ enum Parser {
                     state = .fragment
                     advance()
                 } else if let ch {
-                    buffer.append(ch)
+                    // The spec percent-encodes each code point with the path
+                    // percent-encode set as it is accumulated, so the buffer
+                    // holds the encoded segment text.
+                    buffer.append(PercentEncode.encode(String(ch), using: .path))
                     advance()
                 } else {
                     // EOF: flush buffer.
