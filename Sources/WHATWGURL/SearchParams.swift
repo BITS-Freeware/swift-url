@@ -228,6 +228,12 @@ public final class SearchParams: CustomStringConvertible, Hashable, Sendable {
         pairs.removeAll { $0.name == name }
     }
 
+    /// True when at least one pair has `name` and exactly `value` (the
+    /// WHATWG two-argument `has`).
+    public func has(_ name: String, _ value: String) -> Bool {
+        pairs.contains { $0.name == name && $0.value == value }
+    }
+
     /// Remove every pair with `name` and exactly `value` (the WHATWG
     /// `delete` with a value).
     public func delete(_ name: String, value: String) {
