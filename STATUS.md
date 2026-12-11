@@ -1,6 +1,6 @@
 # Status
 
-- **Current milestone:** M3 (IDNA)
+- **Current milestone:** M3 (IDNA) — ToASCII core landed; CheckBidi/CheckJoiners and IdnaTestV2 wiring remain
 - **Last done:** M3 IDNA ToASCII landed: UTS #46 v18.0.0 mapping table (generated from unicode.org), NFC, Punycode encode/decode, domain-parser semantics in the host parser. urltestdata 909/915, toascii 84/87, 0 unexpected. Pushed 515ca55.
 - **Blocked on:** nothing.
 - **Next step:** toascii.json's last 3 failures (#20, #22, #70) need CheckBidi/CheckJoiners (bidi-class and joining-type tables). Then urltestdata's 6 remaining (file: `..` edges #590/#644/#645, `///` vs non-special base #669-671). Then IdnaTestV2.txt wiring, M4 setters.
