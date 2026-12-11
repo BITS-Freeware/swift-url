@@ -63,7 +63,18 @@ public enum DomainToASCII {
         // domain parser returns failure when the result is the empty string).
         if domain.isEmpty { return nil }
 
-        // Step 5: for each label, if it is non-ASCII, punycode-encode it.
+        // Step 5: run the UTS #46 label checks on the mapped, NFC-normalized
+        // domain (before punycode encoding, which would erase the very
+        // characters the checks look at). The URL Standard sets CheckBidi=true
+        // and CheckJoiners=true; CheckHyphens follows beStrict (false for the
+        // host parser), so hyphen checks are skipped.
+        for label in domain.split(separator: ".", omittingEmptySubsequences: false) {
+            let s = String(label)
+            if !IDNAChecks.checkBidi(s) { return nil }
+            if !IDNAChecks.checkJoiners(s) { return nil }
+        }
+
+        // Step 6: for each label, if it is non-ASCII, punycode-encode it.
         // An `xn--` label in a NON-ASCII domain must decode to valid code
         // points (the URL Standard sets IgnoreInvalidPunycode=false, and
         // UTS #46 ToASCII only runs for non-ASCII domains). For an ASCII
@@ -95,11 +106,11 @@ public enum DomainToASCII {
         }
         domain = labels.joined(separator: ".")
 
-        // Step 6: the result must not contain a forbidden domain code point
+        // Step 7: the result must not contain a forbidden domain code point
         // (the URL Standard checks the mapped result, not the input).
         if domain.contains(where: HostCodePoint.isForbiddenDomain) { return nil }
 
-        // Step 7: return the ASCII domain. The URL Standard's domain parser
+        // Step 8: return the ASCII domain. The URL Standard's domain parser
         // has no digit/dot check; the "ends in a number" check is in the host
         // parser (which then tries IPv4 parsing), not here.
         return domain
