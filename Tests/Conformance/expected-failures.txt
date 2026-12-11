@@ -2,18 +2,14 @@
 # Regenerated 2026-12-04 after the M2 basic URL parser landed (commit 82352f4).
 # The list only ever shrinks as M3 (IDNA ToASCII) and later milestones land.
 setters_tests.json#protocol#29: M4 setters in progress
-setters_tests.json#host#8: M4 setters in progress
 setters_tests.json#host#37: M4 setters in progress
 setters_tests.json#host#41: M4 setters in progress
 setters_tests.json#host#42: M4 setters in progress
 setters_tests.json#host#45: M4 setters in progress
-setters_tests.json#host#64: M4 setters in progress
 setters_tests.json#host#65: M4 setters in progress
-setters_tests.json#hostname#8: M4 setters in progress
 setters_tests.json#hostname#12: M4 setters in progress
 setters_tests.json#hostname#23: M4 setters in progress
 setters_tests.json#hostname#37: M4 setters in progress
-setters_tests.json#hostname#44: M4 setters in progress
 setters_tests.json#hostname#45: M4 setters in progress
 setters_tests.json#pathname#6: M4 setters in progress
 setters_tests.json#pathname#7: M4 setters in progress

@@ -727,15 +727,14 @@ enum Parser {
                     url.password = PercentEncode.encode(parts.1, using: .userInfo)
                     buffer = ""
                     if stateOverride != nil {
-                        // The host/hostname setter with "@": the credentials
-                        // are set, then the hostname state parses the (empty)
-                        // host. With no further input the hostname state's
-                        // EOF branch returns failure for an empty host with
-                        // credentials, leaving the URL unchanged.
-                        state = .hostname
-                        // Continue the loop; the hostname state's EOF branch
-                        // handles the empty buffer and returns the failure.
-                        continue
+                        // The host setter with "@": the credentials are set,
+                        // then the hostname state parses the (empty) host.
+                        // With no further input the hostname state's EOF
+                        // branch returns failure for an empty host with
+                        // credentials, leaving the URL unchanged. Return the
+                        // failure directly: re-entering the hostname state
+                        // would re-process "@" and spin.
+                        return "empty-host"
                     }
                     state = .hostname
                     advance()
@@ -864,7 +863,17 @@ enum Parser {
                     url.username = PercentEncode.encode(parts.0, using: .userInfo)
                     url.password = PercentEncode.encode(parts.1, using: .userInfo)
                     buffer = ""
-                    state = .host
+                    if stateOverride != nil {
+                        // The host/hostname setter with "@": the credentials
+                        // are set, then the hostname state parses the (empty)
+                        // host. With no further input the hostname state's
+                        // EOF branch returns failure for an empty host with
+                        // credentials, leaving the URL unchanged. Return the
+                        // failure directly: re-entering the hostname state
+                        // would re-process "@" and spin.
+                        return "empty-host"
+                    }
+                    state = .hostname
                     advance()
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     // Terminator: parse the host and stop (the setter form
