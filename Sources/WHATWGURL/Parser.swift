@@ -261,7 +261,17 @@ enum Parser {
                             buffer = ""
                             advance()
                         } else {
-                            state = .specialRelativeOrAuthority
+                            // Special scheme (not file). Per the URL Standard:
+                            // if the base is non-null and its scheme matches,
+                            // go to special relative or authority state (this
+                            // is how `http:foo` against an `http` base becomes
+                            // relative); otherwise go to special authority
+                            // slashes state (absolute `https://...`).
+                            if let b = baseParsed, b.scheme == lower {
+                                state = .specialRelativeOrAuthority
+                            } else {
+                                state = .specialAuthoritySlashes
+                            }
                             buffer = ""
                             advance()
                         }
@@ -350,10 +360,14 @@ enum Parser {
                     url.hasHost = true
                     state = .specialAuthorityIgnoreSlashes
                 } else {
-                    // No slash at all: the authority starts here.
-                    url.hasHost = true
-                    state = .authority
-                    continue
+                    // No leading "//": special-scheme-missing-following-solidus
+                    // validation error. Go to relative state. The scheme
+                    // state already advanced past the ":", so c is the code
+                    // point after it; do not decrement (this codebase has no
+                    // loop auto-increment, unlike the spec's model where
+                    // "decrease pointer by 1" would re-read the ":" the loop
+                    // had already moved past).
+                    state = .relative
                 }
 
             case .specialAuthoritySlashes:
@@ -860,7 +874,23 @@ enum Parser {
             case .relative:
                 // Relative state (URL Standard).
                 // Assert: base's scheme is not "file".
-                // Set url's scheme to base's scheme (already done at entry).
+                // Set url's scheme to base's scheme. The scheme state may
+                // have reset url (an explicit scheme means absolute), so
+                // re-copy the base's components here; this is a no-op when
+                // they were already inherited from the upfront base copy.
+                if let b = baseParsed {
+                    url.scheme = b.scheme
+                    url.isSpecial = b.isSpecial
+                    url.isFile = b.isFile
+                    url.username = b.username
+                    url.password = b.password
+                    url.host = b.host
+                    url.hasHost = b.hasHost
+                    url.port = b.port
+                    url.path = b.path
+                    url.isOpaquePath = b.isOpaquePath
+                    url.query = b.query
+                }
                 if let ch, ch == "/" || (url.isSpecial && ch == "\\") {
                     // Set state to relative slash state.
                     state = .relativeSlash

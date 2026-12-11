@@ -48,19 +48,15 @@ toascii.json#79: got nil, want "xn--15b8c.com"
 toascii.json#80: got nil, want "xn--zca.com"
 toascii.json#81: got nil, want "xn--zca.foo.com"
 toascii.json#86: got nil, want "xn--fo-3ja.bar.com"
-urltestdata.json#6: href: got "http://foo.com/foo/bar", want "http://example.org/foo/foo.com"; origin: got "http://foo.com", want "http://example.org"; host: got "foo.com", want "example.org"; hostname: got "foo.com", want "example.org"; pathname: got "/foo/bar", want "/foo/foo.com"
 urltestdata.json#41: href: got "http://example.org/foo/bar//x/hello", want "http://x/hello"; origin: got "http://example.org", want "http://x"; host: got "example.org", want "x"; hostname: got "example.org", want "x"; pathname: got "/foo/bar//x/hello", want "/hello"
 urltestdata.json#46: expected parse, got failure (error: invalid-host)
-urltestdata.json#48: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#50: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#63: href: got "http://foo/foo/bar//bar", want "http://foo/bar"; pathname: got "/foo/bar//bar", want "/bar"
-urltestdata.json#68: expected parse, got failure (error: invalid-host)
 urltestdata.json#77: expected parse, got failure (error: invalid-host)
 urltestdata.json#78: href: got "http://example.com/foo/bar//", want "http://example.org/example.com/"; origin: got "http://example.com", want "http://example.org"; host: got "example.com", want "example.org"; hostname: got "example.com", want "example.org"; pathname: got "/foo/bar//", want "/example.com/"
 urltestdata.json#79: expected parse, got failure (error: empty-host)
 urltestdata.json#84: expected failure but parsed: file:////example:1/
 urltestdata.json#85: expected failure but parsed: file:////example:test/
-urltestdata.json#95: href: got "http://example.com/foo/bar//", want "http://example.org/foo/example.com/"; origin: got "http://example.com", want "http://example.org"; host: got "example.com", want "example.org"; hostname: got "example.com", want "example.org"; pathname: got "/foo/bar//", want "/foo/example.com/"
 urltestdata.json#114: href: got "file://///tmp/mock/path/c:/foo/bar.html", want "file:///c:/foo/bar.html"; pathname: got "///tmp/mock/path/c:/foo/bar.html", want "/c:/foo/bar.html"
 urltestdata.json#115: href: got "file://///tmp/mock/path/c|////foo/bar.html", want "file:///c:////foo/bar.html"; pathname: got "///tmp/mock/path/c|////foo/bar.html", want "/c:////foo/bar.html"
 urltestdata.json#116: expected parse, got failure (error: invalid-scheme)
@@ -107,7 +103,6 @@ urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)
 urltestdata.json#510: expected parse, got failure (error: invalid-host)
 urltestdata.json#511: expected parse, got failure (error: invalid-host)
-urltestdata.json#518: expected parse, got failure (error: empty-host)
 urltestdata.json#560: expected parse, got failure (error: invalid-host)
 urltestdata.json#562: expected parse, got failure (error: invalid-host)
 urltestdata.json#564: expected parse, got failure (error: empty-host)
