@@ -1,7 +1,7 @@
 # Status
 
 - **Current milestone:** M2 (Parser and serializer)
-- **Last done:** P1 path state `.`/`..` segments; 737/178, 0 unexpected; expected-failures pruned by 12.
+- **Last done:** R1 partial (special authority slashes/ignore-slashes); 741/174, 0 unexpected; expected-failures pruned by 4.
 - **Blocked on:** nothing.
 - **Next step:** work through ROADMAP "How to do M2" in order. `docs/M2-failures.md` lists every failing case by cause; `swift test --filter URLDiagTests` shows current mismatches.
 
@@ -25,6 +25,7 @@ into the harness; it is exercised once M1/M2 implement ToASCII/ToUnicode.
 
 ## Log
 
+- 2026-12-11: R1 partial (special authority slashes/ignore-slashes states); 741/174, 0 unexpected; expected-failures pruned by 4; pushed f0fafd7.
 - 2026-12-10: P1 path state `.`/`..` segments; 737/178, 0 unexpected; expected-failures pruned by 12; pushed a314b44.
 - 2026-12-10: T1 searchParams serialization + T2 blob: origin; 725/190, 0 unexpected; expected-failures pruned by 8; pushed 3dd22bc.
 - 2026-12-10: F1 file: extra empty path segment (file host pointer convention); 717/198, 0 unexpected; expected-failures pruned by 45; pushed 1286594.
