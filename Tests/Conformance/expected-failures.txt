@@ -59,14 +59,11 @@ urltestdata.json#327: expected parse, got failure (error: invalid-host)
 urltestdata.json#328: href: got "http:///", want "http://./"; origin: got "http://", want "http://."; host: got "", want "."; hostname: got "", want "."
 urltestdata.json#329: expected parse, got failure (error: invalid-host)
 urltestdata.json#330: href: got "h:", want "h://."; host: got "", want "."; hostname: got "", want "."
-urltestdata.json#356: expected failure — multiple @ in userinfo: username/href mismatch
-urltestdata.json#357: expected failure — multiple @ in userinfo: username/href mismatch
 urltestdata.json#376: href: got "sc://i", want "sc:/i"; pathname: got "//i", want "/i"
 urltestdata.json#377: href: got "sc://i", want "sc://ho/i"; pathname: got "//i", want "/i"
 urltestdata.json#378: href: got "sc://i", want "sc:///i"; pathname: got "//i", want "/i"
 urltestdata.json#393: expected parse, got failure (error: invalid-host)
 urltestdata.json#394: expected parse, got failure (error: invalid-host)
-urltestdata.json#395: expected failure but parsed: sc:/
 urltestdata.json#399: expected parse, got failure (error: invalid-scheme)
 urltestdata.json#410: expected failure but parsed: sc:/b/
 urltestdata.json#505: expected parse, got failure (error: invalid-host)
@@ -94,7 +91,6 @@ urltestdata.json#745: href: got "file:////a%C2%ADb/p", want "file://ab/p"; host:
 urltestdata.json#746: href: got "file:////loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "file:///usr/bin"; pathname: got "//loC𝐀𝐋𝐇𝐨𝐬𝐭/usr/bin", want "/usr/bin"
 urltestdata.json#749: href: got "file:////xn--/p", want "file://xn--/p"; host: got "", want "xn--"; hostname: got "", want "xn--"; pathname: got "//xn--/p", want "/p"
 urltestdata.json#755: expected parse, got failure (error: forbidden-host-code-point)
-urltestdata.json#756: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#757: expected parse, got failure (error: invalid-host)
 urltestdata.json#758: expected parse, got failure (error: forbidden-host-code-point)
 urltestdata.json#759: expected parse, got failure (error: invalid-host)

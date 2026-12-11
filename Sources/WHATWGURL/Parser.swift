@@ -163,6 +163,7 @@ enum Parser {
         var buffer = ""
         var bufferHasForbiddenHost = false
         var insideBrackets = false
+        var atSignSeen = false
         // Where the current authority/host buffer starts in `chars`, so the
         // authority state can re-process it through the host state (the
         // URL Standard's "decrease pointer by buffer's code point length
@@ -455,20 +456,37 @@ enum Parser {
                     state = .fragment
                     advance()
                 } else if let ch, ch == "@" {
-                    if bufferHasForbiddenHost {
-                        return (nil, "forbidden-host-code-point")
+                    // The spec's authority state on "@": an earlier "@" is
+                    // percent-encoded ("%40") into the credentials, and the
+                    // buffer is split on the first ":" into username/password
+                    // (per-code-point userinfo percent-encoding). The state
+                    // stays in authority, so the LAST "@" is the separator.
+                    if atSignSeen {
+                        buffer = "%40" + buffer
                     }
-                    let parts = splitBufferOnFirstColon(buffer)
-                    url.username = PercentEncode.encode(parts.0, using: .userInfo)
-                    url.password = PercentEncode.encode(parts.1, using: .userInfo)
+                    atSignSeen = true
+                    var passwordSeen = false
+                    for cp in buffer {
+                        if cp == ":" && !passwordSeen {
+                            passwordSeen = true
+                            continue
+                        }
+                        let encoded = PercentEncode.encode(String(cp), using: .userInfo)
+                        if passwordSeen {
+                            url.password += encoded
+                        } else {
+                            url.username += encoded
+                        }
+                    }
                     buffer = ""
-                    state = .host
                     advance()
                 } else if let ch, ch == "/" || ch == "\\" || ch == "?" || ch == "#" {
                     // The host state's EOF/terminator handling: a special
                     // URL with an empty host buffer is a host-missing
-                    // failure (this covers http://? and http://#).
-                    if buffer.isEmpty && url.isSpecial {
+                    // failure (this covers http://? and http://#). A URL
+                    // with credentials but an empty host also fails
+                    // (sc://te@s:t@/).
+                    if buffer.isEmpty && (url.isSpecial || atSignSeen) {
                         return (nil, "empty-host")
                     }
                     if !buffer.isEmpty {
