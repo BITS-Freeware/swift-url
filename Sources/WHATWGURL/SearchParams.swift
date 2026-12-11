@@ -71,6 +71,9 @@ enum FormURLEncoded {
         var pairs: [(name: String, value: String)] = []
         for token in query.split(separator: "&", omittingEmptySubsequences: false) {
             let s = String(token)
+            // An empty token (from a leading, trailing, or doubled "&") is
+            // skipped: the URL Standard's parser produces no pair for it.
+            if s.isEmpty { continue }
             if let eq = s.firstIndex(of: "=") {
                 let name = String(s[..<eq])
                 let value = String(s[s.index(after: eq)...])
