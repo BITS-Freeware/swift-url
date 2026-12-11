@@ -172,10 +172,6 @@ urltestdata.json#881: expected parse, got failure (error: invalid-host)
 urltestdata.json#882: expected parse, got failure (error: invalid-host)
 urltestdata.json#883: expected parse, got failure (error: invalid-host)
 urltestdata.json#884: expected parse, got failure (error: invalid-host)
-urltestdata.json#885: href: got "http://example.org///test", want "http://test/"; host: got "example.org", want "test"; hostname: got "example.org", want "test"; pathname: got "///test", want "/"
-urltestdata.json#886: href: got "http://example.org/////////test", want "http://test/"; host: got "example.org", want "test"; hostname: got "example.org", want "test"; pathname: got "/////////test", want "/"
-urltestdata.json#887: href: got "http://example.org///example.org/path", want "http://example.org/path"; pathname: got "///example.org/path", want "/path"
-urltestdata.json#892: href: got "http://example.org///////example.org/path", want "http://example.org/path"; pathname: got "///////example.org/path", want "/path"
 urltestdata.json#900: href: got "non-special://path", want "non-special:/\\path"; pathname: got "//path", want "/\\path"
 urltestdata.json#901: expected failure but parsed: non-special:/a
 urltestdata.json#902: href: got "non-special:/a/b", want "non-special://host/a\\b"; pathname: got "/a/b", want "/a\\b"

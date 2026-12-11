@@ -774,12 +774,13 @@ enum Parser {
                 if url.isSpecial && (c() == "/" || c() == "\\") {
                     url.path = []
                     if pointer + 1 < chars.count && (chars[pointer + 1] == "/" || chars[pointer + 1] == "\\") {
-                        // "//" or "\\": scheme-relative authority. Consume
-                        // both slashes, then go to the authority state.
-                        state = .authority
-                        buffer = ""
-                        pointer += 1
-                        advance()
+                        // "//" or "\\": scheme-relative authority. Go to the
+                        // special authority ignore slashes state (entered at
+                        // the current pointer), which collapses any run of
+                        // slashes — including a third one, as in "///host" —
+                        // before reaching the authority.
+                        url.hasHost = true
+                        state = .specialAuthorityIgnoreSlashes
                     } else {
                         state = .path
                     }
