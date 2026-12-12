@@ -2,7 +2,20 @@
 
 URLs for Swift exactly as browsers read them: a parser, serializer and editor that follows the WHATWG URL Standard, with internationalized domain names (UTS #46), `application/x-www-form-urlencoded` query parameters, and the web-platform-tests suite as its oracle. No dependencies. Works on macOS, iOS and Linux.
 
-Status: early development. See `ROADMAP.md` and `STATUS.md`. License: MIT.
+Status: v0.1.1. See `ROADMAP.md`, `STATUS.md`, and `CHANGELOG.md`. License: MIT.
+
+## Installation
+
+Add the package to your `Package.swift`:
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/BITS-Freeware/swift-url.git", from: "0.1.1")
+],
+targets: [
+    .target(name: "MyTarget", dependencies: [.product(name: "WHATWGURL", package: "swift-url")])
+]
+```
 
 ## API guide
 

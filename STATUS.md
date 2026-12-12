@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M8 (Close the gaps, 0.1.1) — done; all milestones M0–M8 complete
+- **Current milestone:** done. M0 to M8 are complete, `v0.1.1` is tagged on ac49afa (CI green), and the repository moved to BITS-Freeware on 2026-12-12.
 - **Last done:** The three M4 pathname setter cases fixed (the path start state produces the root from a non-special value's own leading slash, so the root seed is only applied for a special URL or a value not starting with `/`). setters_tests 284/284, expected-failures.txt empty. PathnameSetterRuleTests covers each rule. Tag v0.1.1 pushed on CI-green ac49afa.
 - **Blocked on:** nothing.
-- **Next step:** none — the roadmap is complete. Move to BITS-Freeware as v0.1.1 is listed under Needs the Maintainer.
+- **Next step:** none planned.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -21,9 +21,11 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware as v0.1.1 (the roadmap's final step; v0.1.1 is tagged on CI-green commit ac49afa).
+- Nothing.
 
 ## Log
+
+- 2026-12-12: moved to BITS-Freeware/swift-url; README installs from there.
 
 - 2026-12-11: M7 done — README API guide (test-verified), CHANGELOG, tag v0.1.0 on CI-green 44f075c. All milestones M0–M7 complete.
 - 2026-12-11: M6 done — Benchmark + docs/PERF.md + check.sh full mode; pushed 53a191c.
