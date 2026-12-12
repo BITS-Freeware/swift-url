@@ -67,3 +67,11 @@ Done when: the benchmark runs in `scripts/check.sh` and `docs/PERF.md` records t
 ## M7: Documentation and 0.1.0
 README API guide with examples verified against the real API by a test, `CHANGELOG.md`, and tag `v0.1.0`.
 Done when: the tag is pushed on a commit whose CI is green on both platforms. Then list "Move to BITS-Freeware" under Needs the Maintainer.
+
+## M8: Close the gaps, 0.1.1
+Added 2026-12-12. Version 0.1.0 was tagged with M4's "Done when" unmet: three `setters_tests.json` pathname cases are still in `Tests/Conformance/expected-failures.txt`. The tag can't be moved, so fix them and release 0.1.1. Each is a rule of the URL Standard, so read the standard's text for it rather than guessing from the expected output:
+1. `pathname#8` (`unix:/run/foo.socket`, set to `/var/log/../run/bar.socket`, expects `/var/run/bar.socket`): the pathname setter runs the basic URL parser with the path start state as the state override, and the path state removes `..` and `.` segments whether the scheme is special or not. Find where the setter's path skips that for a non-special scheme.
+2. `pathname#25` and `#27` (`non-spec:/`, set to `/.//p` and to `//p`, both expect href `non-spec:/.//p` and pathname `//p`): when a URL has no host, doesn't have an opaque path, and its path has more than one segment with an empty first segment, the URL serializer writes `/.` before the path. The `pathname` getter does not. #25 also drops the `.` segment while parsing. Check that `Serializer.hrefPath` applies the rule after a setter as well as after a full parse, and that the getter leaves it out.
+
+Add a unit test for each rule, not only the conformance cases. Then update `CHANGELOG.md` for 0.1.1 and tag `v0.1.1`.
+Done when: `expected-failures.txt` lists no cases for any suite, every suite passes, and `v0.1.1` is pushed on a commit whose CI is green on both platforms. Then change the "Move to BITS-Freeware" item under Needs the Maintainer to name `v0.1.1`.
