@@ -205,10 +205,16 @@ public struct WebAddress: Hashable, Sendable, Codable {
     /// URL unchanged.
     public mutating func setPathname(_ newValue: String) {
         guard !url.isOpaquePath else { return }
-        // A URL's path starts with the empty root segment; the setter keeps
-        // that root so the serialized path begins with "/" (WPT
-        // pathname#6/7/18/19).
-        url.path = [""]
+        // The spec empties the path, then re-parses with path start state.
+        // The path start state consumes a leading "/" for a special URL but
+        // re-reads the first code point for a non-special URL, so a
+        // non-special value that starts with "/" already produces the root
+        // from its own leading slash. Seeding ["""] for that case would add
+        // a duplicate empty segment (WPT pathname#8/25/27). For a special
+        // URL, or a non-special value that does not start with "/", the seed
+        // supplies the root so the serialized path begins with "/" (WPT
+        // pathname#6/7/18/19/22-24).
+        url.path = (url.isSpecial || !newValue.hasPrefix("/")) ? [""] : []
         var copy = url
         let error = Parser.parseSetter(newValue, state: .pathStart, url: &copy)
         if error == nil { url = copy }
