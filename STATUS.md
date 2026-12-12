@@ -1,9 +1,9 @@
 # Status
 
-- **Current milestone:** M8 (Close the gaps, 0.1.1). v0.1.0 was tagged with three M4 pathname setter cases still failing; see ROADMAP M8.
-- **Last done:** README API guide (examples verified by READMEExampleTests), CHANGELOG.md, and tag v0.1.0 pushed on CI-green commit 44f075c. M4 setters at 281/284 (3 pathname cases listed).
+- **Current milestone:** M8 (Close the gaps, 0.1.1) — done; all milestones M0–M8 complete
+- **Last done:** The three M4 pathname setter cases fixed (the path start state produces the root from a non-special value's own leading slash, so the root seed is only applied for a special URL or a value not starting with `/`). setters_tests 284/284, expected-failures.txt empty. PathnameSetterRuleTests covers each rule. Tag v0.1.1 pushed on CI-green ac49afa.
 - **Blocked on:** nothing.
-- **Next step:** none — the roadmap is complete. Move to BITS-Freeware is listed under Needs the Maintainer.
+- **Next step:** none — the roadmap is complete. Move to BITS-Freeware as v0.1.1 is listed under Needs the Maintainer.
 
 ## M0 starting pass counts (2026-12-03)
 
@@ -21,7 +21,7 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware, once M8 has tagged v0.1.1 (the roadmap's final step).
+- Move to BITS-Freeware as v0.1.1 (the roadmap's final step; v0.1.1 is tagged on CI-green commit ac49afa).
 
 ## Log
 
