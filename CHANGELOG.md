@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-11
+
+### Fixed
+
+- The `pathname` setter no longer seeds a duplicate root segment for a
+  non-special URL whose value starts with `/`. The path start state already
+  produces the root from the value's own leading slash for those, so the
+  seed added an extra empty segment that the URL serializer's `/.` rule then
+  saw. This closes the last three `setters_tests.json` cases (pathname #8,
+  #25, #27); `expected-failures.txt` is now empty and every conformance
+  suite passes. Unit tests for each rule live in
+  `PathnameSetterRuleTests`.
+
 ## [0.1.0] - 2026-12-11
 
 Initial release.
