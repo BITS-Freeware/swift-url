@@ -1,6 +1,6 @@
 # Status
 
-- **Current milestone:** M7 (Documentation and 0.1.0) — done; all milestones M0–M7 complete
+- **Current milestone:** M8 (Close the gaps, 0.1.1). v0.1.0 was tagged with three M4 pathname setter cases still failing; see ROADMAP M8.
 - **Last done:** README API guide (examples verified by READMEExampleTests), CHANGELOG.md, and tag v0.1.0 pushed on CI-green commit 44f075c. M4 setters at 281/284 (3 pathname cases listed).
 - **Blocked on:** nothing.
 - **Next step:** none — the roadmap is complete. Move to BITS-Freeware is listed under Needs the Maintainer.
@@ -21,7 +21,7 @@ into the harness; it is exercised once M3 implements ToASCII/ToUnicode.
 
 ## Needs the Maintainer
 
-- Move to BITS-Freeware (the roadmap's final step, now that v0.1.0 is tagged).
+- Move to BITS-Freeware, once M8 has tagged v0.1.1 (the roadmap's final step).
 
 ## Log
 
